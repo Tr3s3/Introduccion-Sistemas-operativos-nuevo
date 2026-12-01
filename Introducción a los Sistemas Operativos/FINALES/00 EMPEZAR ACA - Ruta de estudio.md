@@ -5,9 +5,15 @@ tipo: ruta
 # Empezar acá — Ruta de estudio para el final (escrito)
 
 > [!important] Cómo usar esta guía
-> Esta es la ruta única para preparar el final. **No hay parte oral: el final es todo escrito.** Seguí el orden de abajo: primero entendés el formato, después teoría mínima, después práctica, y al final simulacro.
+> El final es escrito. Si tenés poco tiempo, usá la práctica directa de abajo. Si tenés más días, podés seguir los planes de estudio de esta nota.
 
-## Regla de uso
+## Práctica directa con modelos
+
+1. Empezá por [[01 Enunciados#E1. Bits, páginas y marcos|E1 (bits, páginas y marcos)]], [[01 Enunciados#E3. Modelo probabilístico de multiprogramación|E3 (uso de CPU)]], [[01 Enunciados#E4. Gantt de multiprogramación con llegadas|E4 (Gantt)]], [[01 Enunciados#E7. Fallo de página|E7 (fallo de página)]] y [[01 Enunciados#E8. FIFO, segunda oportunidad y anomalía de Belady|E8 (reemplazo)]].
+2. Hacé un intento por escrito. Usá el enlace al pie del ejercicio para corregirlo con la teoría y los pasos de la resolución. Volvé a hacer el paso donde te trabaste.
+3. Seguí con E5/E22 (invertida), E6 (multinivel), E15 (traducción) y E18 (segmentación paginada). Para ensayar con un modelo completo, combiná E4-D, E5-C, E14-B/C y E8-A tal como aparecen en el [final del 11/12/2024](zotero://select/library/items/I8XAC82P).
+
+## Cómo usar los planes de estudio
 
 - **Teoría:** leé primero [[01 Preguntas de teoria|Preguntas de teoría]] e intentá responder por escrito; corregí con [[02 Respuestas detalladas]].
 - **Ejercicios:** resolvé primero [[01 Enunciados|Enunciados de ejercicios de finales]]; corregí después con [[02 Resoluciones detalladas]].
@@ -47,7 +53,7 @@ tipo: ruta
 | **2** | Secciones C y E: fragmentación, asignación, bitmap/listas, tamaño óptimo, multinivel/invertida, segmentación | E2, E5, E6, E9, E10, E18 | Completar ejercicios de memoria |
 | **3** | Sección F + trampas + mapa de cobertura | Simulacro escrito completo y corrección con resoluciones | Cerrar con método de examen |
 
-## Secuencia estricta de estudio
+## Secuencia para el repaso completo
 
 ### Fase 1 — Orientación (30–45 min)
 1. [[00 Cómo atacar el final (plan)]] — formato del final escrito y plantilla de respuesta.

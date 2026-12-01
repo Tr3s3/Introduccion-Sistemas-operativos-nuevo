@@ -1,840 +1,742 @@
 ---
 tipo: resolucion
 ---
+
 # Resoluciones detalladas — Ejercicios de finales
 
-> [!abstract] Cómo usar esta nota
-> Compilado de ejercicios extraídos de finales, parciales y modelos revisados. Cada ejercicio incluye, según corresponda: **contexto**, **teoría mínima**, **pasos/método**, **caso resuelto**, **respuesta modelo corta** y **trampas típicas**. Los enunciados están en [[01 Enunciados]].
+Intentá primero el ejercicio en [[01 Enunciados]]. Al corregirte, comprobá el planteo, los pasos intermedios y las unidades. Las resoluciones usan la convención binaria de los modelos.
 
-## Mapa rápido
+## Índice
 
-| # | Ejercicio | Dónde apareció | Gráfico |
-|---|---|---|---|
-| E1 | Bits, páginas y marcos | casi todos | [[traduccion_direccion.svg]] |
-| E2 | Tamaño óptimo de página √(2PE) | Parcial 2025 T1 y T2, 2T Feb 2025 | — |
-| E3 | Multiprogramación: U = 1 − pⁿ | Parcial 2025 T1 y T2, Final julio 2024, Modelos | [[utilizacion_cpu_1_menos_p_n.svg]] |
-| E4 | Gantt con E/S del 50 % | Parcial 2025 T1 y T2 | [[gantt_parcial_2025_t1.svg]] · [[gantt_parcial_2025_t2.svg]] |
-| E5 | Tabla de páginas invertida | Final julio 2024, 2T Feb 2025, Parcial 2025 T1 y T2, Diciembre 2025 | [[tabla_invertida.svg]] |
-| E6 | Tabla multinivel | Final julio 2024, 1T Feb 2024 y 2025 | [[tabla_multinivel_32_bits.svg]] |
-| E7 | Fallo de página: pasos y reemplazo | Final julio 2024, Parcial 2025 T1 y T2 | [[fallo_pagina_pasos.svg]] |
-| E8 | FIFO y su problema (con bit R) | Parcial 2025 T1 y T2, Recuperatorio 2024 | [[fuente_fifo_segunda_oportunidad.png]] |
-| E9 | Asignación de memoria: first, best, worst, next fit | TP2-4, Final 2024 | [[fuente_tabla_algoritmos.png]] |
-| E10 | Fragmentación interna y externa | 2T Feb 2025, Final 2024, Parcial 2022 | [[fragmentacion_interna_externa.svg]] |
-| E11 | Mapa de bits vs. listas enlazadas | Final julio 2024, 1T/2T Feb 2025 | [[fuente_particiones_colas.png]] |
-| E12 | Multiprogramación y spooling (teoría y uso de CPU) | Parcial 2025 T1 y T2, 2T Feb 2025 | [[fuente_uso_cpu_vs_multiprogramacion.png]] |
-| E13 | LRU, NRU y Aging (matriz y contadores) | PP30, RS, Modelos | — |
-| E14 | Casos trampa de bits (5 KB, 9 bits, 52 bits) | Parcial 2024 T2, Final 11-12-2024, Recu 2024 | — |
-| E15 | Traducción de dirección con tabla (20500) | Final 27-11-2024, TP3-3 | — |
-| E16 | Gantt 60% y 90% (sin redondear) | 1T Feb 2024, Recu 2024 T1 | — |
-| E17 | LRU por hardware: costo de memoria | Recu 2025 T2, Modelos | — |
-| E18 | Seg+pag: ¿cabe el proceso? (1 KB) | Recu 2025 T2, Junio 2026 | — |
-| E19 | Multinivel 2×14 bits, páginas 64 B, 32 GB | Recu 2025 T2 | — |
+- [[#E1. Bits, páginas y marcos|E1. Bits, páginas y marcos]]
+- [[#E2. Tamaño óptimo de página|E2. Tamaño óptimo de página]]
+- [[#E3. Modelo probabilístico de multiprogramación|E3. Modelo probabilístico de multiprogramación]]
+- [[#E4. Gantt de multiprogramación con llegadas|E4. Gantt de multiprogramación con llegadas]]
+- [[#E5. Tabla de páginas invertida|E5. Tabla de páginas invertida]]
+- [[#E6. Tabla multinivel|E6. Tabla multinivel]]
+- [[#E7. Fallo de página|E7. Fallo de página]]
+- [[#E8. FIFO, segunda oportunidad y anomalía de Belady|E8. FIFO, segunda oportunidad y anomalía de Belady]]
+- [[#E9. Asignación de memoria: first, next, best y worst fit|E9. Asignación de memoria: first, next, best y worst fit]]
+- [[#E10. Fragmentación interna y externa|E10. Fragmentación interna y externa]]
+- [[#E11. Mapa de bits vs. listas enlazadas|E11. Mapa de bits vs. listas enlazadas]]
+- [[#E12. Multiprogramación y spooling|E12. Multiprogramación y spooling]]
+- [[#E13. NRU, LRU y Aging|E13. NRU, LRU y Aging]]
+- [[#E14. Casos trampa de bits|E14. Casos trampa de bits]]
+- [[#E15. Traducción de dirección con tabla|E15. Traducción de dirección con tabla]]
+- [[#E16. Gantt con E/S del 60 % y 90 %|E16. Gantt con E/S del 60 % y 90 %]]
+- [[#E17. LRU por hardware: costo de memoria|E17. LRU por hardware: costo de memoria]]
+- [[#E18. Segmentación con paginación: ¿cabe el proceso?|E18. Segmentación con paginación: ¿cabe el proceso?]]
+- [[#E19. Multinivel 2×14 bits, páginas 64 B, 32 GB|E19. Multinivel 2×14 bits, páginas 64 B, 32 GB]]
+- [[#E20. 64 bits, página 64 B, 32 GB física|E20. 64 bits, página 64 B, 32 GB física]]
+- [[#E21. 12 bits, páginas 32 B, 256 B físicos|E21. 12 bits, páginas 32 B, 256 B físicos]]
+- [[#E22. Tabla invertida 64 bits, 8 KB, 16 GB (factor 2)|E22. Tabla invertida 64 bits, 8 KB, 16 GB (factor 2)]]
 
 ---
 
 ## E1. Bits, páginas y marcos
 
-**Contexto.** En paginación, la CPU genera **direcciones virtuales**. La MMU las traduce a **direcciones físicas** usando la tabla de páginas. Para eso, la dirección virtual se parte en dos campos: número de página (bits altos) y desplazamiento dentro de la página (bits bajos). La memoria física se divide en marcos del mismo tamaño que las páginas.
+[[01 Enunciados#E1. Bits, páginas y marcos|Volver al enunciado de E1]]
 
-**Teoría mínima (parámetros y fórmulas).**
+### Teoría mínima
 
-| Símbolo / dato | Significado |
-|---|---|
-| $V$ | Cantidad de bits de la dirección virtual (tamaño del espacio virtual del proceso). |
-| $T_p$ | Tamaño de página, en bytes. Debe ser potencia de 2 para que el desplazamiento sea entero. |
-| $d$ | Bits de desplazamiento (offset): indican la posición dentro de la página. |
-| $p$ | Bits de número de página: identifican qué página virtual se referencia. |
-| $F$ | Memoria física total instalada, en bytes. |
-| $T_m$ | Tamaño de marco. En paginación, $T_m = T_p$. |
-
-Fórmulas:
-
-$$
-d = \log_2(T_p)
-$$
-
-$$
-p = V - d
-$$
-
-$$
-\text{Páginas virtuales} = 2^p
-$$
-
-$$
-\text{Marcos físicos} = \frac{F}{T_p}
-$$
-
-$$
-\text{Memoria virtual direccionable} = 2^V
-$$
-
-**Interpretación importante:** la memoria que el proceso puede *direccionar* depende de $V$, pero la memoria física que el sistema puede *usar* a la vez está limitada por $F$. Si $2^V > F$, el espacio virtual es mayor que la RAM real y por eso tiene sentido la memoria virtual/paginación por demanda.
+La CPU emite una **dirección virtual**. La MMU usa el número de página para obtener un **marco físico** y conserva el desplazamiento. Una página de $2^d$ bytes tiene posiciones de $0$ a $2^d-1$, de modo que los $d$ bits bajos alcanzan para enumerarlas. Si la dirección virtual tiene $V$ bits, sus $V-d$ bits restantes admiten $2^{V-d}$ páginas. En RAM de $F$ bytes hay $\lfloor F/2^d\rfloor$ marcos completos.
 
 ![[traduccion_direccion.svg]]
 
-**Pasos.**
-1. Escribí los datos: bits de la dirección, tamaño de página, memoria física.
-2. Pasá el tamaño de página a potencia de 2 (si no lo es, el desplazamiento no es entero: es un error del enunciado o una trampa).
-3. Calculá el desplazamiento y los bits de página.
-4. Calculá páginas y marcos.
-5. Respondé lo que piden (bits para tabla, bits para desplazamiento, memoria direccionable).
+### A. 64 bits, 8 KB de página y 32 GB de RAM
 
-**Caso resuelto (Parcial 2025 T2, inciso 5 — 64 bits, páginas de 8 KB, memoria de 32 GB).**
-- Desplazamiento: 2¹³ = 8 KB → **13 bits**.
-- Bits de página: 64 − 13 = **51 bits**.
-- Páginas: 2⁵¹.
-- Marcos: 32 GB ÷ 8 KB = 2³⁵ ÷ 2¹³ = **2²² marcos**.
-- Memoria direccionable: 2⁶⁴ bytes (16 EB), pero solo hay 32 GB físicos.
+1. Convertí la página: $8$ KB $=2^{13}$ B. El desplazamiento tiene **13 bits**.
+2. Restá $64-13=51$. Los **51 bits** de página permiten **$2^{51}$ páginas virtuales**.
+3. Dividí la RAM por el tamaño de un marco: $2^{35}/2^{13}=2^{22}$ marcos. **22 bits** identifican esos marcos.
+4. El espacio virtual es **$2^{64}$ B** (16 EiB). Se puede usar una tabla invertida con una entrada base por marco o una multinivel que asigne subtablas según el uso. El número de página virtual sigue teniendo 51 bits en ambos esquemas.
 
-**Caso resuelto (2T Feb 2025, inciso 5 — 31 bits, 13 de desplazamiento).**
-- Tamaño de página: 2¹³ = **8 KB**.
-- Cantidad de páginas: 2^(31 − 13) = 2¹⁸ = **262 144**.
-- Marcos con 512 MB: 2²⁹ ÷ 2¹³ = 2¹⁶ = **65 536 marcos**.
-- Tabla de páginas tradicional con entradas de 4 bytes: 2¹⁸ × 4 B = **1 MB**.
+**Comprobación.** $2^{51}$ páginas de $2^{13}$ B cubren $2^{64}$ B virtuales. $2^{22}$ marcos de $2^{13}$ B cubren $2^{35}$ B físicos.
 
-**Caso resuelto (1T Feb 2025 — tabla de 8 bits, reconstruido desde OCR).**
-- **Enunciado típico:** direccionamiento de 8 bits; tabla con 8 filas (páginas 0–7), cada fila con 2 bits de marco y 1 bit de presencia/ausencia.
-- **Memoria direccionable:** 8 bits → $2^8 = 256$ bytes.
-- **Bits para página / cantidad de páginas:** 8 filas = 8 páginas → 3 bits de página, 5 bits de desplazamiento → páginas de $2^5 = 32$ bytes.
-- **Marcos y memoria física:** 2 bits de marco → $2^2 = 4$ marcos. Si la memoria física está totalmente ocupada: $4 	imes 32 = 128$ bytes.
-- **Cómo usar la tabla:** página = bits altos; desplazamiento = bits bajos; si presencia = 0 → fallo de página; si presencia = 1 → físico = marco × tamaño de página + desplazamiento.
-- **Trampa OCR:** el original escaneado puede tener valores puntuales distintos en la tabla; verificá con la imagen/fuente si te dan una tabla concreta.
+### B. 31 bits y 13 bits bajos de desplazamiento
 
----
+1. Los 13 bits bajos recorren $2^{13}$ posiciones: **8 KB por página**.
+2. Quedan $31-13=18$ bits para elegir **$2^{18}=262\,144$ páginas**.
+3. Con $512$ MB $=2^{29}$ B hay $2^{29}/2^{13}=2^{16}=65\,536$ marcos.
+4. Cada entrada tiene $32/8=4$ B. La tabla lineal pesa $2^{18}\cdot4=2^{20}$ B, **1 MB**.
 
-## E2. Tamaño óptimo de página: s = √(2 · P · E)
+### C. Dirección de 8 bits y tabla completa de ocho filas
 
-**Contexto.** Elegir el tamaño de página es un trade-off: páginas grandes reducen la cantidad de entradas de tabla pero aumentan el desperdicio interno promedio; páginas chicas hacen lo contrario. El modelo clásico minimiza la suma de ambos costos.
+1. La dirección puede representar $2^8=256$ bytes. Las 8 filas requieren **3 bits de página**.
+2. Restan $8-3=5$ bits de desplazamiento. Cada página tiene **32 B** y $8\cdot32=256$ B confirma la capacidad virtual.
+3. Contá solo filas con presencia 1. Las páginas 0, 2, 3 y 4 ocupan los marcos 1, 3, 0 y 2. Hay **4 marcos** y con la RAM llena su tamaño es **128 B**. El campo `00` de una fila ausente carece de significado para la traducción.
 
-**Teoría mínima (parámetros y fórmula).**
+### D. Tabla lineal en una PC de 4 MB
 
-| Símbolo | Significado | Unidad |
-|---|---|---|
-| $s$ | Tamaño de página (lo que queremos optimizar). | bytes |
-| $P$ | Tamaño promedio de un proceso en memoria. | bytes |
-| $E$ | Tamaño de cada entrada de la tabla de páginas (PTE). | bytes |
-| $P/s$ | Cantidad aproximada de páginas que ocupa un proceso. | páginas |
-| $s/2$ | Fragmentación interna promedio por proceso (última página medio vacía). | bytes |
-| $(P/s)\cdot E$ | Tamaño aproximado de la tabla de páginas del proceso. | bytes |
+1. Una página de 4 KB usa 12 bits bajos. El número de página usa $32-12=20$ bits.
+2. Hay $2^{20}$ entradas de 4 B: **4 MB para una sola tabla lineal**, tanto como toda la RAM. Faltaría lugar incluso para las páginas del proceso.
+3. Hay $2^{22}/2^{12}=2^{10}=1024$ marcos. Una tabla invertida crece con esos marcos. Una tabla multinivel también reduce la memoria usada si el espacio es disperso. Para dar el tamaño en bytes de cualquiera de las alternativas hace falta conocer su formato.
 
-Sobrecarga total aproximada:
-
-$$
-C(s) = \frac{s}{2} + \frac{P}{s}E
-$$
-
-Minimizando $C(s)$ respecto de $s$:
-
-$$
-\frac{dC}{ds} = \frac{1}{2} - \frac{PE}{s^2} = 0
-\qquad \Rightarrow \qquad
-s = \sqrt{2PE}
-$$
-
-**Pasos.**
-1. Pasá P y E a la misma unidad (bytes).
-2. Calculá 2 · P · E.
-3. Sacá la raíz cuadrada.
-4. Si el enunciado pide potencia de 2, redondeá al valor más cercano.
-
-**Caso resuelto (Parcial 2025 T1, inciso 2 — P = 8 KB, E = 4 B).**
-- 2 · 8192 · 4 = 65 536. √65 536 = **256 bytes**.
-
-**Caso resuelto (Parcial 2025 T2, inciso 2 — P = 1 KB, E = 8 B).**
-- 2 · 1024 · 8 = 16 384. √16 384 = **128 bytes**.
-
-> [!note] Respuesta de teoría
-> Factores: fragmentación interna (página grande), tamaño de la tabla (página chica), velocidad de E/S (las páginas grandes leen más datos de una vez). Esto es lo que suele pedir la pregunta "¿qué factores inciden?".
+**Teoría de apoyo.** [[4.1.3 Cálculo de bits, páginas y marcos]] · [Final del 26/02/2025, incisos 4 y 5](zotero://open-pdf/library/items/Y77IZKPB?page=1)
 
 ---
 
-## E3. Multiprogramación: U = 1 − pⁿ
+## E2. Tamaño óptimo de página
 
-**Contexto.** En multiprogramación, mientras un proceso espera E/S, otro puede usar la CPU. El modelo probabilístico estima qué tan probable es que la CPU tenga trabajo útil cuando hay varios procesos en memoria.
+[[01 Enunciados#E2. Tamaño óptimo de página|Volver al enunciado de E2]]
 
-**Teoría mínima (parámetros y fórmula).**
+### Teoría y derivación
 
-| Símbolo | Significado |
-|---|---|
-| $p$ | Fracción de tiempo que un proceso pasa esperando E/S (bloqueado). Valor entre 0 y 1. |
-| $n$ | Grado de multiprogramación: cantidad de procesos en memoria compitiendo por CPU. |
-| $p^n$ | Probabilidad de que los $n$ procesos estén esperando E/S al mismo tiempo (CPU ociosa). |
-| $U$ | Utilización de CPU: fracción del tiempo en que la CPU está ejecutando algún proceso. |
-| $U_{obj}$ | Utilización objetivo que se quiere alcanzar. |
-
-Fórmula base (procesos con el mismo $p$):
+En el modelo, un proceso de tamaño medio $P$ ocupa aproximadamente $P/s$ páginas de $s$ bytes. Con una entrada de $E$ bytes por página, la tabla cuesta $PE/s$ bytes. El desperdicio de la última página va de cero a casi una página. Si las terminaciones se distribuyen aproximadamente de forma uniforme, el desperdicio medio es $s/2$.
 
 $$
-U = 1 - p^n
+C(s)=\frac{s}{2}+\frac{PE}{s},\qquad s>0
 $$
 
-Despeje para hallar la cantidad mínima de procesos:
+1. Derivá cada costo: $C'(s)=1/2-PE/s^2$.
+2. Igualá a cero y despejá: $s^2=2PE$, por lo que $s=\sqrt{2PE}$.
+3. Comprobá que es un mínimo. $C''(s)=2PE/s^3>0$ para $P,E,s>0$. En ese punto, ambos costos valen lo mismo: $s/2=PE/s$.
 
-$$
-p^n \le 1 - U_{obj}
-\qquad \Rightarrow \qquad
-n \ge \frac{\log(1-U_{obj})}{\log(p)}
-$$
+### A. Proceso promedio de 8 KB y entrada de 4 B
 
-> [!note] Sobre el logaritmo
-> Como $p < 1$, $\log(p)$ es negativo. Al dividir por un número negativo, el sentido de la desigualdad se invierte; por eso conviene trabajar con cuidado o usar valores absolutos. En la práctica, se calcula el cociente y se toma el **menor entero $n$** que cumple el objetivo.
+$P=8192$ B. $s=\sqrt{2\cdot8192\cdot4}=\sqrt{65\,536}=\mathbf{256}$ **B**. Comprobación: $8192/256=32$ entradas de 4 B dan 128 B de tabla, igual a $256/2$.
 
-Si los procesos tienen **distinta** fracción de E/S ($p_1, p_2, ..., p_n$), la CPU queda ociosa solo cuando todos esperan:
+### B. Proceso promedio de 1 KB y entrada de 8 B
 
-$$
-U = 1 - \prod_{i=1}^{n} p_i
-$$
+$P=1024$ B. $s=\sqrt{2\cdot1024\cdot8}=\sqrt{16\,384}=\mathbf{128}$ **B**. Comprobación: $1024/128=8$ entradas de 8 B dan 64 B de tabla, igual a $128/2$.
 
-**Referencia rápida (p = 0,5):** n = 1 → 50 %, n = 2 → 75 %, n = 3 → 87,5 %, n = 4 → 93,75 %. Ejemplo con $p$ distintos: $p_1=0,5, p_2=0,9 \Rightarrow U = 1 - 0,5\times 0,9 = 55\%$.
+**Qué escribir sobre la elección real.** El modelo contempla el tamaño de la tabla y la fragmentación interna media. En una arquitectura concreta también influyen la cobertura de la TLB y el costo de traer una página desde almacenamiento. Si el mínimo teórico cae entre dos tamaños permitidos, evaluá $C(s)$ para ambos y elegí el de menor costo.
+
+**Teoría de apoyo.** [Administración de Memoria Virtual, pp. 34–36](zotero://open-pdf/library/items/D59ELJVN?page=34)
+
+---
+
+## E3. Modelo probabilístico de multiprogramación
+
+[[01 Enunciados#E3. Modelo probabilístico de multiprogramación|Volver al enunciado de E3]]
+
+### Teoría mínima
+
+Con una CPU, alcanza con que un proceso esté listo para que haya trabajo. La CPU queda ociosa si **todos** esperan E/S a la vez. Si las esperas son independientes, se multiplican sus probabilidades. Con igual fracción de espera $p$ y $n$ procesos, la ociosidad es $p^n$ y la utilización es $U=1-p^n$. Es una estimación que simplifica las correlaciones entre procesos y el costo de planificación.
 
 ![[utilizacion_cpu_1_menos_p_n.svg]]
 
-> [!note] Extracto de la cátedra (uso de CPU vs. grado de multiprogramación)
-> ![[fuente_uso_cpu_vs_multiprogramacion.png]]
-> La curva muestra que agregar procesos mejora mucho al principio y después rinde cada vez menos. Con 80 % de espera de E/S hacen falta muchos más procesos para alcanzar la misma utilización que con 20 %.
+### A. Grado mínimo para el 90 %
 
-**Pasos.**
-1. Identificá p (fracción de E/S).
-2. Calculá U para cada n, o despejá n del objetivo.
-3. Si pide "cuántos procesos", tomá el **menor n** que alcanza el objetivo.
+1. Convertí el objetivo a ociosidad máxima: $1-0{,}90=0{,}10$.
+2. Despejá $0{,}75^n\le 0{,}10$. Como $\log(0{,}75)<0$, al dividir se invierte la desigualdad: $n\ge\log(0{,}10)/\log(0{,}75)\approx8{,}004$.
+3. El mínimo es **9 procesos**. Comprobá el límite: $1-0{,}75^8\approx89{,}9887\%$, todavía debajo del objetivo. Con 9 resulta aproximadamente **92,49 %**.
 
-**Caso resuelto (Modelos — p = 0,75 y U = 90 %).** 0,75ⁿ ≤ 0,1 ⇒ n ≥ log 0,1 ÷ log 0,75 = 7,96 ⇒ **n = 8**.
+### B. Tres procesos, cada uno espera el 50 %
 
-**Caso resuelto (Parcial 2025 — p = 0,5 y 3 procesos).** U = 1 − 0,5³ = **87,5 %**.
+1. La probabilidad de que todos esperen es $0{,}50^3=0{,}125$ (**12,5 % de ociosidad**).
+2. La utilización total es $1-0{,}125=0{,}875$ (**87,5 %**).
+3. Con reparto medio equitativo, a cada proceso se le atribuye $0{,}875/3\approx0{,}2917$ (**29,17 %** del tiempo de reloj). Las tres cuotas suman 87,5 % antes de redondear.
+
+### C. Esperas del 50 % y 90 %
+
+La ociosidad es $0{,}5\cdot0{,}9=0{,}45$. Por complemento, la utilización total es **55 %**. Para repartirla, enumerá cuándo puede ejecutar cada proceso:
+
+| Estado | Probabilidad | Quién recibe CPU |
+|---|---:|---|
+| Solo P1 listo | $0{,}5\cdot0{,}9=0{,}45$ | P1 |
+| Solo P2 listo | $0{,}5\cdot0{,}1=0{,}05$ | P2 |
+| Ambos listos | $0{,}5\cdot0{,}1=0{,}05$ | Mitad para cada uno |
+| Ambos esperan | $0{,}5\cdot0{,}9=0{,}45$ | CPU ociosa |
+
+Cuotas: P1 $=45+2{,}5=47{,}5\%$, P2 $=5+2{,}5=7{,}5\%$. Sumadas dan 55 %.
+
+### D. Utilización global y cuota individual
+
+Con $p=0{,}5$, para $n=1,2,3$ la utilización total pasa de **50 %** a **75 %** y a **87,5 %**. La cuota media por proceso pasa de **50 %** a **37,5 %** y a **29,17 %**. Hay menos tiempo ocioso, pero cada proceso comparte el tiempo disponible con más competidores.
+
+**Teoría de apoyo.** [[2.5.2 Modelo probabilístico — U = 1 − pⁿ]] · [Resumen SAE, p. 6](zotero://open-pdf/library/items/LYV649K5?page=6)
 
 ---
 
-## E4. Gantt de procesos que llegan (E/S del 50 %)
+## E4. Gantt de multiprogramación con llegadas
 
-**Contexto.** Este ejercicio combina multiprogramación con una línea de tiempo: los procesos llegan en distintos momentos, se bloquean por E/S y comparten la CPU. No es lo mismo que un Gantt de planificación FIFO/SJF/RR puro; acá el reparto de CPU sale del modelo $U = 1-p^n$.
+[[01 Enunciados#E4. Gantt de multiprogramación con llegadas|Volver al enunciado de E4]]
 
-**Parámetros y fórmulas.**
+### Teoría mínima y método
 
-| Símbolo | Significado |
-|---|---|
-| $p$ | Fracción de tiempo en E/S de cada proceso (en estos ejercicios suele ser igual para todos). |
-| $n$ | Cantidad de procesos activos en memoria en un intervalo. |
-| $U$ | Utilización total de CPU en ese intervalo: $U = 1-p^n$. |
-| $U/n$ | Fracción de CPU que recibe cada proceso por minuto de reloj, bajo reparto equitativo (round robin). |
-| $C_i$ | Tiempo de CPU que todavía le falta al proceso $i$. |
-| $\Delta t$ | Duración de un intervalo donde $n$ no cambia. |
-| Avance de CPU | $\text{avance}_i = \frac{U}{n}\cdot \Delta t$ (mientras el proceso esté activo en ese intervalo). |
-| Tiempo hasta terminar | Si $n$ se mantiene constante, $t_{fin,i} = \frac{C_i}{U/n}$. |
+El modelo del resumen SAE toma la CPU útil de un tramo, $U=1-p^n$, y la reparte en promedio entre los $n$ procesos activos. Cada proceso avanza a una tasa $r=U/n$ en **minutos de CPU por minuto de reloj**. El Gantt marca los intervalos de permanencia de los procesos. El reparto representa un promedio sobre cada intervalo.
 
-**Convención que usa la cátedra (resumen SAE).**
-- Con $n$ procesos en memoria, **cada proceso avanza $U/n$ de CPU por minuto de reloj**.
-- Si un proceso necesita $C_i$ minutos de CPU, tarda $C_i / (U/n)$ minutos de reloj **mientras se mantenga el mismo $n$**.
-- Cada vez que llega o termina un proceso, **recalculá $n$ y $U$** y seguí desde ese momento.
-- No redondees: usá los decimales completos.
+1. Anotá la CPU pendiente $C_i$ de cada proceso que ya llegó y sigue activo.
+2. Calculá cuándo terminaría el proceso con menor $C_i$ si la tasa siguiera fija: faltan $\min(C_i)/r$ minutos de reloj.
+3. Compará ese fin con la próxima llegada. Avanzá hasta el primer evento. Restá $r\Delta t$ a todos los procesos activos durante esos $\Delta t$ minutos.
+4. Retirá los que quedaron en cero, admití los que llegan y recalculá $n$. Si coinciden eventos, registralos juntos. Si la lista queda vacía, marcá el intervalo ocioso.
 
-**Pasos.**
-1. Armá una tabla con llegadas, CPU requerida y hora de inicio.
-2. Entre dos eventos (llegada o fin), $n$ es constante: calculá $U = 1-p^n$ y la velocidad por proceso $U/n$.
-3. Calculá cuánto CPU avanza cada proceso en el intervalo, restale a su $C_i$ y mirá quién termina primero.
-4. Dibujá el Gantt y anotá los momentos de fin.
+### A. Parcial 2025, tema 1
 
-**Caso resuelto (Parcial 2025 T1 — p = 0,5).**
+Al llegar P2, P1 ya consumió $1\cdot0{,}5=0{,}5$ min de CPU. Entre ambos, la tasa es $0{,}75/2=0{,}375$. P1 termina tras $1{,}5/0{,}375=4$ min de reloj. Ese final ocurre antes de la llegada de P3.
 
-| Proceso | Inicia | CPU |
-|---|---|---|
-| P1 | 12:00 | 2 min |
-| P2 | 12:01 | 5 min |
-| P3 | 12:15 | 3,5 min |
+| Tramo | Activos | $r$ | CPU consumida por activo | CPU pendiente al cierre |
+|---|---|---:|---:|---|
+| 12:00–12:01 | P1 | 0,5 | 0,5 | P1: 1,5 |
+| 12:01–12:05 | P1, P2 | 0,375 | 1,5 | P1: 0, P2: 3,5 |
+| 12:05–12:12 | P2 | 0,5 | 3,5 | P2: 0 |
+| 12:12–12:15 | — | — | — | CPU ociosa |
+| 12:15–12:22 | P3 | 0,5 | 3,5 | P3: 0 |
 
-- 12:00–12:01 (n = 1, U = 0,5, velocidad 0,5): P1 avanza 0,5 → le quedan **1,5**.
-- 12:01–12:05 (n = 2, U = 0,75, velocidad 0,375): P1 necesita 1,5 ÷ 0,375 = 4 min → **termina 12:05**. P2 avanzó 1,5 → le quedan **3,5**.
-- 12:05–12:15 (n = 1, velocidad 0,5): P2 necesita 3,5 ÷ 0,5 = 7 min → **termina 12:12**. Entre 12:12 y 12:15 la CPU queda ociosa.
-- 12:15–12:22 (n = 1): P3 necesita 3,5 ÷ 0,5 = 7 min → **termina 12:22**.
+**Finales:** P1 **12:05**, P2 **12:12**, P3 **12:22**.
 
 ![[gantt_parcial_2025_t1.svg]]
 
-**Caso resuelto (Parcial 2025 T2 — p = 0,5).**
+### B. Parcial 2025, tema 2
 
-| Proceso | Inicia | CPU |
-|---|---|---|
-| P1 | 17:00 | 9 min |
-| P2 | 17:15 | 2,5 min |
-| P3 | 17:23 | 2 min |
+P1 consume 7,5 min de CPU antes de la primera llegada y le faltan 1,5. Con P2 activo, termina cuatro minutos después. P2 queda con 1 min de CPU y termina solo antes de P3.
 
-- 17:00–17:15 (n = 1, velocidad 0,5): P1 avanza 7,5 → le quedan **1,5**.
-- 17:15–17:19 (n = 2, velocidad 0,375): P1 necesita 1,5 ÷ 0,375 = 4 min → **termina 17:19**. P2 avanzó 1,5 → le quedan **1,0**.
-- 17:19–17:21 (n = 1, velocidad 0,5): P2 necesita 1 ÷ 0,5 = 2 min → **termina 17:21**.
-- 17:23–17:27 (n = 1): P3 necesita 2 ÷ 0,5 = 4 min → **termina 17:27**.
+| Tramo | Activos | $r$ | CPU consumida por activo | CPU pendiente al cierre |
+|---|---|---:|---:|---|
+| 17:00–17:15 | P1 | 0,5 | 7,5 | P1: 1,5 |
+| 17:15–17:19 | P1, P2 | 0,375 | 1,5 | P1: 0, P2: 1 |
+| 17:19–17:21 | P2 | 0,5 | 1 | P2: 0 |
+| 17:21–17:23 | — | — | — | CPU ociosa |
+| 17:23–17:27 | P3 | 0,5 | 2 | P3: 0 |
+
+**Finales:** P1 **17:19**, P2 **17:21**, P3 **17:27**.
 
 ![[gantt_parcial_2025_t2.svg]]
 
-**Caso resuelto (Resumen SAE — p = 0,8, 4 trabajos, llegadas escalonadas).** Este es el ejemplo canónico que la cátedra usa para explicar el reparto round robin con multiprogramación.
+### C. Cuatro trabajos con 80 % de espera
 
-| Trabajo | Llega | CPU requerida |
-|---|---:|---:|
-| 1 | 10:00 | 4 min |
-| 2 | 10:10 | 4 min |
-| 3 | 10:15 | 4 min |
-| 4 | 10:20 | 4 min |
+Tomá $t=0$ a las 10:00. Cada cifra del último campo es CPU pendiente en minutos al cerrar el tramo, antes de sumar una llegada. Conservá $61/375$ como tasa cuando hay tres trabajos. El extracto SAE aproxima esa tasa a 0,16 en su explicación.
 
-1. **10:00–10:10** (n = 1): U = 1 − 0,8 = 0,2. T1 avanza 0,2 × 10 = **2,0 min**. Le quedan 2,0.
-2. **10:10–10:15** (n = 2): U = 1 − 0,8² = 0,36. Velocidad por proceso = 0,36 / 2 = 0,18. En 5 min cada uno avanza 0,9. T1 queda en 1,1; T2 queda en 3,1.
-3. **10:15–10:20** (n = 3): U = 1 − 0,8³ = 0,488. Velocidad = 0,488 / 3 ≈ 0,1627. En 5 min cada uno avanza ≈ 0,8133. T1 queda en ≈ 0,2867; T2 en ≈ 2,2867; T3 en ≈ 3,1867.
-4. **10:20 en adelante** (n = 4): U = 1 − 0,8⁴ = 0,5904. Velocidad = 0,5904 / 4 = 0,1476. T1 termina primero: 0,2867 ÷ 0,1476 ≈ 1,94 min → **10:21:56** aprox. Después se recalcula con n = 3, etc.
+| Tramo o duración en minutos de reloj | Activos | $r$ | CPU pendiente al cierre |
+|---|---|---:|---|
+| $0\to10$ | 1 | $1/5$ | 1: 2 |
+| $10\to15$ | 1, 2 | $9/50$ | 1: 1,1, 2: 3,1 |
+| $15\to20$ | 1, 2, 3 | $61/375$ | 1: $43/150$, 2: $343/150$, 3: $239/75$ |
+| $(43/150)/(369/2500)$ | 1, 2, 3, 4 | $369/2500$ | 1: 0, 2: 2, 3: 2,9, 4: $557/150$ |
+| $2/(61/375)$ | 2, 3, 4 | $61/375$ | 2: 0, 3: 0,9, 4: $257/150$ |
+| $0{,}9/(9/50)=5$ | 3, 4 | $9/50$ | 3: 0, 4: $61/75$ |
+| $(61/75)/(1/5)$ | 4 | $1/5$ | 4: 0 |
 
-![[fuente_gantt_trabajos_sae.png]]
+**Finales al segundo más cercano:** T1 **10:21:57**, T2 **10:34:14**, T3 **10:39:14**, T4 **10:43:18**. Para comprobar, por ejemplo, T2 consume $0{,}9+61/75+43/150+2=4$ min de CPU.
 
-> [!success] Convención verificada
-> El reparto U/n por proceso sale del ejemplo de la página 4-4 del resumen SAE: con 2 trabajos, U = 0,36 y cada uno recibe 0,36 / 2 = 0,18 min de CPU por minuto de reloj. Cuando un trabajo termina, **recalculá n y U** para el intervalo siguiente. Solo cambia el cálculo si el enunciado da la duración como tiempo de reloj y no como tiempo de CPU: en ese caso, preguntá en el final.
+El Gantt queda así, con los eventos expresados al segundo más cercano. Una marca indica que el trabajo está activo durante el tramo.
 
----
+| Trabajo | 10:00–10:10 | 10:10–10:15 | 10:15–10:20 | 10:20–10:21:57 | 10:21:57–10:34:14 | 10:34:14–10:39:14 | 10:39:14–10:43:18 |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| T1 | ● | ● | ● | ● | | | |
+| T2 | | ● | ● | ● | ● | | |
+| T3 | | | ● | ● | ● | ● | |
+| T4 | | | | ● | ● | ● | ● |
 
-## E16. Gantt 60% y 90% (sin redondear)
+### D. Final del 11/12/2024
 
-**Contexto.** Son los mismos pasos que E4, pero cambian $p$ y los tiempos. La clave es no redondear y recalcular en cada evento.
+Hasta 12:05, el cálculo coincide con A. P2 necesita 3,5 min de CPU al terminar P1. A las 12:09 todavía le queda $3{,}5-4\cdot0{,}5=1{,}5$ min, así que comparte con P3 desde ese momento.
 
-**Parámetros (mismos que E4).**
+| Tramo | Activos | $r$ | CPU por activo | CPU pendiente al cierre |
+|---|---|---:|---:|---|
+| 12:00–12:01 | P1 | 0,5 | 0,5 | P1: 1,5 |
+| 12:01–12:05 | P1, P2 | 0,375 | 1,5 | P1: 0, P2: 3,5 |
+| 12:05–12:09 | P2 | 0,5 | 2 | P2: 1,5 |
+| 12:09–12:13 | P2, P3 | 0,375 | 1,5 | P2: 0, P3: 1 |
+| 12:13–12:15 | P3 | 0,5 | 1 | P3: 0 |
 
-| Símbolo | Significado |
-|---|---|
-| $p$ | Fracción de tiempo en E/S por proceso. |
-| $n$ | Cantidad de procesos activos en el intervalo. |
-| $U = 1-p^n$ | Utilización total de CPU en el intervalo. |
-| $U/n$ | CPU por proceso por minuto de reloj. |
-| $C_i$ | CPU restante del proceso $i$. |
+**Finales:** P1 **12:05**, P2 **12:13**, P3 **12:15**. El Gantt muestra el solapamiento entre P2 y P3.
 
-### Caso A — 1T Febrero 2024 (p = 0,6)
+| Proceso | 12:00–12:01 | 12:01–12:05 | 12:05–12:09 | 12:09–12:13 | 12:13–12:15 |
+|---|:---:|:---:|:---:|:---:|:---:|
+| P1 | ● | ● | | | |
+| P2 | | ● | ● | ● | |
+| P3 | | | | ● | ● |
 
-| Proceso | Llega | CPU |
-|---|---:|---:|
-| P1 | 13:00 | 2,32 min |
-| P2 | 13:05 | 2,32 min |
-| P3 | 13:12 | 4,00 min |
+**Teoría de apoyo.** [Resumen SAE, p. 6](zotero://open-pdf/library/items/LYV649K5?page=6) · [Final del 11/12/2024, inciso 1](zotero://select/library/items/I8XAC82P)
 
-1. **13:00–13:05** (n=1): `U = 1 − 0,6 = 0,4`. Velocidad = 0,4. En 5 min, P1 avanza `0,4 × 5 = 2,0`. Le quedan **0,32**.
-2. **13:05–13:06** (n=2, llega P2): `U = 1 − 0,6² = 0,64`. Velocidad por proceso = `0,64/2 = 0,32`. P1 necesita `0,32 / 0,32 = 1 min` → **P1 termina 13:06**. En ese minuto, P2 avanza 0,32; le quedan **2,0**.
-3. **13:06–13:12** (n=1): `U = 0,4`. P2 necesita `2,0 / 0,4 = 5 min` → **P2 termina 13:11**. De 13:11 a 13:12 la CPU queda ociosa.
-4. **13:12 en adelante** (n=1, llega P3): `U = 0,4`. P3 necesita `4,0 / 0,4 = 10 min` → **P3 termina 13:22**.
-
-**Resultado:** P1 = 13:06, P2 = 13:11, P3 = 13:22.
-
-### Caso B — Recu 2024 Tema 1 (p = 0,9)
-
-| Proceso | Llega | CPU |
-|---|---:|---:|
-| A | 15:00 | 1,38 min |
-| B | 15:10 | 1,38 min |
-
-1. **15:00–15:10** (n=1): `U = 1 − 0,9 = 0,1`. En 10 min, A avanza `0,1 × 10 = 1,0`. Le quedan **0,38**.
-2. **15:10–15:14** (n=2, llega B): `U = 1 − 0,9² = 1 − 0,81 = 0,19`. Velocidad por proceso = `0,19/2 = 0,095`. A necesita `0,38 / 0,095 = 4 min` → **A termina 15:14**. B avanza `0,095 × 4 = 0,38`; le quedan **1,0**.
-3. **15:14 en adelante** (n=1): `U = 0,1`. B necesita `1,0 / 0,1 = 10 min` → **B termina 15:24**.
-
-**Resultado:** A = 15:14, B = 15:24.
-
-> [!warning] Trampas
-> - Con p alto (0,9) la CPU rinde muy poco con 1 proceso (10%), pero mejora al haber 2. Mostrá ese salto.
-> - No redondees en el medio: arrastrá decimales.
 ---
 
 ## E5. Tabla de páginas invertida
 
-**Contexto.** En paginación tradicional hay una entrada por página virtual. Con espacios virtuales enormes (ej. 64 bits), eso es inviable. La **tabla de páginas invertida** invierte la idea: tiene una entrada por **marco físico** y se busca qué (proceso, página virtual) ocupa ese marco.
+[[01 Enunciados#E5. Tabla de páginas invertida|Volver al enunciado de E5]]
 
-**Teoría mínima (parámetros y fórmulas).**
+### Teoría mínima
 
-| Símbolo | Significado |
-|---|---|
-| $V$ | Bits de dirección virtual. |
-| $T_p$ | Tamaño de página. |
-| $d = \log_2(T_p)$ | Bits de desplazamiento. |
-| $p_{v} = V-d$ | Bits del número de página virtual. |
-| $2^{p_v}$ | Cantidad de páginas virtuales (entradas de una tabla tradicional). |
-| $F$ | Memoria física. |
-| $M = F/T_p$ | Cantidad de marcos físicos. |
-| Entradas tabla invertida | Normalmente $M$; si el enunciado pide factor $k$, entonces $k\cdot M$. |
-| $\log_2(M)$ | Bits necesarios para identificar un marco (índice físico). |
-
-**Comparación clave:**
-- Tabla tradicional: crece con el espacio **virtual** ($2^{p_v}$ entradas).
-- Tabla invertida: crece con la memoria **física** ($M$ entradas).
-
-**TLB (Translation Lookaside Buffer):** caché de hardware con traducciones recientes página→marco. Si hay *hit*, se evita ir a la tabla en memoria.
+Una tabla lineal tiene una entrada por página virtual de cada proceso. La tabla invertida básica tiene una entrada por marco físico de todo el sistema. Para conocer el marco de una página virtual hay que buscar el par **(identificador de proceso, número de página virtual)**. Es habitual acelerar esa búsqueda con un índice hash y una TLB. Un factor de sobredimensionamiento amplía la estructura de búsqueda y conserva el número de marcos.
 
 ![[tabla_invertida.svg]]
 
-> [!note] Extracto del libro (tabla tradicional vs. hash/invertida)
-> ![[fuente_reloj.png]]
-> A la izquierda: tabla indexada por página virtual (una entrada por cada página virtual, muy grande en 64 bits). A la derecha: tabla indexada por hash sobre la página virtual, con entradas que apuntan al marco físico correspondiente.
+### A. 64 bits, 8 KB, 16 GB y factor 2
 
-> [!note] Diapositiva de cátedra (TLB)
-> ![[slide_tlb.png]]
-> La TLB guarda entradas recientes: página virtual, marco, bits de validez/protección/modificación. Es la razón por la que el acceso paginado puede ser rápido en el caso común.
+1. $8$ KB $=2^{13}$ B. Hay $64-13=51$ bits de página virtual y **$2^{51}$ entradas** en una tabla lineal completa por proceso.
+2. La RAM tiene $2^{34}/2^{13}=2^{21}$ **marcos**. La tabla invertida básica tiene $2^{21}$ registros de residentes, uno por marco.
+3. Al dimensionar la estructura con factor 2, reservás **$2^{22}$ posiciones**. Mostrá las dos cantidades en el esquema. Los 16 GB físicos siguen siendo 16 GB. Para dibujar el recorrido de búsqueda, usá el esquema de E22.
 
-**Pasos.**
-1. Calculá el desplazamiento y los bits de página (E1).
-2. Calculá los marcos: memoria física ÷ tamaño de página.
-3. Si preguntan la tabla normal: páginas virtuales (2^(bits de página)).
-4. Si preguntan la invertida: entradas = marcos (o marcos × factor).
-5. Bits para acceder a la tabla = log₂(marcos).
+### B. 64 bits, 16 KB y 64 GB
 
-**Caso resuelto (Final julio 2024 — 64 bits, páginas de 8 KB, memoria física de 16 GB, factor 2).**
-- Sin tabla invertida: 2⁶⁴ ÷ 2¹³ = **2⁵¹ páginas** (entradas) → tabla enorme.
-- Con tabla invertida: memoria con factor 2 = 32 GB = 2³⁵ bytes → marcos = 2³⁵ ÷ 2¹³ = **2²² entradas**.
+1. $16$ KB $=2^{14}$ B, por lo que el desplazamiento usa **14** bits.
+2. Quedan **50** bits de página virtual y **$2^{50}$** páginas. El espacio virtual es **$2^{64}$ B**.
+3. $64$ GB $=2^{36}$ B. Hay $2^{36-14}=2^{22}$ marcos, identificables con **22 bits**.
+4. Una tabla invertida básica crece con esos $2^{22}$ marcos, frente a los $2^{50}$ registros de la lineal por proceso. Hay **64 GB físicos** en el modelo y parte puede destinarse a estructuras del SO.
 
-**Caso resuelto (Parcial 2025 T1 — 64 bits, páginas de 16 KB, memoria física de 64 GB).**
-- Desplazamiento: 14 bits.
-- Marcos: 2³⁶ ÷ 2¹⁴ = **2²² marcos** → **22 bits** para acceder a la tabla invertida.
-- Bits de página: 64 − 14 = 50 → **2⁵⁰ páginas virtuales**.
-- Memoria direccionable: 2⁶⁴ bytes; memoria usable: 64 GB.
+### C. Qué identifica la TLB
+
+1. La MMU compara la página de la dirección virtual con las etiquetas guardadas en la TLB. Si hay coincidencia para ese espacio de direcciones, obtiene el marco y puede verificar los permisos directamente.
+2. Una tabla lineal usa el número de página como **índice**. En la TLB, una traducción reciente puede estar en distintas posiciones. Por eso se guarda la etiqueta de página virtual, y también el identificador del espacio de direcciones cuando el diseño lo usa.
+3. Ante un fallo de TLB se consulta la estructura de páginas. Si la página está presente se recupera la traducción. Si falta una página válida, se atiende un fallo de página como en E7.
+
+![[slide_tlb.png]]
+
+**Teoría de apoyo.** [Administración de Memoria Virtual, pp. 14–17](zotero://open-pdf/library/items/D59ELJVN?page=14)
 
 ---
 
 ## E6. Tabla multinivel
 
-**Contexto.** Una tabla de un nivel necesita una entrada por página virtual, aunque gran parte del espacio no se use. La tabla multinivel divide los bits de página en varios niveles: solo se crean las subtablas necesarias.
+[[01 Enunciados#E6. Tabla multinivel|Volver al enunciado de E6]]
 
-**Teoría mínima (parámetros y fórmulas).**
+### Teoría mínima
 
-| Símbolo | Significado |
-|---|---|
-| $V$ | Bits de dirección virtual. |
-| $T_p$ | Tamaño de página. |
-| $d = \log_2(T_p)$ | Bits de desplazamiento. |
-| $p_v = V-d$ | Bits totales de número de página. |
-| $b_1, b_2, ..., b_k$ | Bits asignados a cada nivel de tabla; se cumple $b_1+b_2+...+b_k=p_v$. |
-| $2^{b_i}$ | Cantidad de entradas en una tabla del nivel $i$. |
+Una tabla multinivel divide el número de página en varios índices. La raíz apunta a subtablas y una entrada del último nivel identifica el marco. Si hay $b$ bits para un índice, **cada tabla de ese nivel** tiene $2^b$ posiciones. La cantidad de tablas del nivel siguiente depende de cuántas entradas padre apunten a subtablas.
 
-Ejemplo clásico (32 bits, página 4 KB, 2 niveles): $d=12$, $b_1=10$, $b_2=10$. La raíz tiene $2^{10}$ entradas; cada subtabla de segundo nivel tiene $2^{10}$ entradas. Si una entrada de raíz está vacía, **no existe** su subtabla: eso ahorra memoria.
+### A. Dos niveles de 10 bits
+
+1. La página de 4 KB usa 12 bits bajos. La dirección se lee como `[raíz: 10 | subtabla: 10 | desplazamiento: 12]`.
+2. El primer índice elige una de $2^{10}=1024$ entradas de la raíz. Esa entrada conduce a una subtabla, donde el segundo índice elige una de 1024 páginas.
+3. Con cobertura completa hay **1 raíz y 1024 subtablas**, en total **1025 tablas**. Se cubren $1024\cdot1024=2^{20}$ páginas.
+4. Cada subtabla cubre $1024\cdot4$ KB $=4$ MB virtuales. Si el proceso usa dos regiones separadas de 4 MB que caen bajo dos índices de raíz distintos, alcanza con la raíz y dos subtablas. Ese ahorro depende de la distribución de las páginas usadas.
 
 ![[tabla_multinivel_32_bits.svg]]
 
-> [!note] Diapositiva de cátedra (tabla de dos niveles)
-> ![[slide_tabla_multinivel.png]]
+### B. Tres niveles de igual ancho
 
-**Pasos.**
-1. Desplazamiento = log₂(página).
-2. Repartí los bits de página entre los niveles (tabla de 10 + 10 bits, o 6 + 6 + 6, según el enunciado).
-3. Cantidad de tablas = 1 (raíz) + entradas del nivel 1 × cantidad de tablas del nivel 2.
-4. Si pide solo subtablas, restá la raíz.
+1. La página de 16 KB usa **14 bits**. Quedan $32-14=18$ para los tres índices, **6 bits por nivel**.
+2. Dibujá `[N1: 6 | N2: 6 | N3: 6 | desplazamiento: 14]`. Cada índice selecciona una de las 64 entradas de la tabla a la que llegaste.
+3. Con todas las ramas ocupadas, N1 tiene **1** tabla, N2 **64** y N3 **$64\cdot64=4096$**.
+4. El máximo es **4161 tablas**, o **4160 subtablas** al excluir la raíz. Las hojas tienen $4096\cdot64=262\,144=2^{18}$ entradas para las páginas virtuales.
+5. Si solo usás una página, necesitás una tabla en cada nivel de esa rama. La cantidad real depende de cuántas ramas se usen.
 
-**Caso resuelto (Final julio 2024, inciso 2 — 32 bits, páginas de 4 KB, dos niveles de 10 bits).**
-- Desplazamiento: 12 bits. Bits de página: 20 (10 + 10).
-- Tabla de nivel 1: 2¹⁰ = 1024 entradas.
-- Si se usaran todas: 1 + 1024 subtablas, cada una con 1024 entradas: cada página virtual tiene su entrada, pero se crean solo las que se usan.
-- Motivo para introducirla: una tabla de 2²⁰ entradas de 4 bytes ocupa 4 MB.
+```text
+Raíz ──índice N1──→ Tabla N2 ──índice N2──→ Tabla N3 ──índice N3──→ Marco
+                                                                       + desplazamiento
+```
 
-**Caso resuelto (1T Feb 2025 — 32 bits, páginas de 16 KB, 3 niveles de 6 bits).**
-- Desplazamiento: 14. Bits de página: 18 (6 + 6 + 6). Páginas: 2¹⁸ = 262 144.
-- Tablas: 1 + 2⁶ + 2⁶ × 2⁶ = **4161 tablas en total**, o **4160 subtablas** sin contar la raíz.
+**Comprobación.** $2^{18}$ páginas de $2^{14}$ B cubren $2^{32}$ bytes. Sumá las **tablas** por nivel y multiplicá índices para contar **páginas**.
+
+**Teoría de apoyo.** [[4.2.2 Tablas multinivel e invertidas]] · [Final del 12/02/2025, inciso 5](zotero://open-pdf/library/items/TC5FMVWD?page=1)
 
 ---
 
-## E7. Fallo de página: pasos y reemplazo
+## E7. Fallo de página
 
-**Contexto.** El bit de presencia de la página está en 0: la página no está en un marco. El hardware dispara un trap y el SO la trae del disco.
+[[01 Enunciados#E7. Fallo de página|Volver al enunciado de E7]]
 
-**Teoría mínima (pasos de la cátedra).**
-1. Fallo de página (la instrucción referencia una página no presente).
-2. TRAP al SO.
-3. El SO busca un marco libre. Si no hay, elige una **víctima** según el algoritmo.
-4. Si la víctima fue modificada (M = 1), la escribe al disco.
-5. Carga la página pedida en el marco y actualiza la tabla.
-6. Reinicia la instrucción.
+### Teoría mínima
 
-![[fallo_pagina_pasos.svg]]
+La tabla indica si una página válida del proceso está presente en RAM. Si falta, el hardware genera una excepción síncrona y entrega el control al SO. La entrada de la víctima tiene un bit de modificación $M$. Si $M=1$, la copia en RAM contiene cambios que hay que preservar.
 
-> [!note] Por qué importa tanto el disco
-> ![[fuente_tabla_paginas_hash.png]]
-> Un acceso a RAM está en el orden de nanosegundos, pero un acceso a disco está en milisegundos. Por eso un fallo de página es carísimo y los algoritmos de reemplazo buscan minimizar la cantidad de fallos.
+### Paso a paso con todos los marcos ocupados
 
-**Pasos del caso "todos los marcos ocupados".** Mismo procedimiento, pero el paso 3 siempre elige una víctima. Esto es lo que pide el Final julio 2024 (inciso 4).
+1. **Detectar y validar.** La MMU encuentra que la página no está presente. La excepción da al SO la dirección del acceso. El SO confirma que el acceso es válido y localiza el respaldo de la página. Un acceso ilegal toma la vía de error.
+2. **Elegir un marco.** Como no hay marcos libres, el SO aplica el algoritmo de reemplazo y elige una víctima.
+3. **Retirar la traducción anterior.** Marcá la página víctima como no presente e invalidá su traducción en la TLB si está cacheada. Si $M=1$, guardá primero el contenido modificado antes de reutilizar el marco. Si $M=0$ y el respaldo está actualizado, el contenido se puede descartar.
+4. **Traer la página solicitada.** Cargala en el marco liberado. El proceso puede quedar bloqueado durante la E/S y otro puede ocupar la CPU.
+5. **Publicar y reintentar.** Actualizá la entrada de la página solicitada con el marco y el bit de presencia. Cuando el proceso vuelva a ejecutar, se reintenta la instrucción que originó el fallo.
 
-**Respuesta modelo (Final julio 2024, inciso 4).**
-- Se detecta el fallo (bit en 0).
-- TRAP al SO.
-- El SO elige una víctima con el algoritmo de reemplazo.
-- Si la víctima tiene M = 1, la escribe al disco. Si no, la descarta.
-- Carga la página nueva en el marco y actualiza la tabla.
-- Reinicia la instrucción.
+```text
+Acceso a página válida ausente
+                ↓
+Excepción al SO → elegir víctima → invalidar traducción anterior
+                ↓
+         ¿Víctima modificada?
+           ├─ Sí → guardar cambios
+           └─ No → descartar copia en RAM si hay respaldo vigente
+                ↓
+Cargar página → actualizar tabla → reintentar instrucción
+```
 
----
+**Ejemplo.** Si la víctima V está en el marco 6 y $M=1$, guardás V y quitás su traducción. Cargás la página pedida P en el marco 6, actualizás P→6 y reintentás. Si la víctima estaba limpia y tenía respaldo válido, se evita esa escritura.
 
-## E8. FIFO y su problema
-
-**Contexto.** FIFO reemplaza la página que lleva más tiempo en memoria. Su problema es que puede reemplazar una página **muy usada** solo porque es la más antigua. Además, tiene la **anomalía de Belady** (más marcos pueden producir más fallos).
-
-**Teoría mínima.** La solución es la **segunda oportunidad**: si la página más antigua tiene R = 1, se le da otra oportunidad (R = 0, se mueve al final de la cola). El **reloj** hace lo mismo con una lista circular.
-
-![[fuente_fifo_segunda_oportunidad.png]]
-
-> [!note] Diapositiva de cátedra (algoritmo del reloj)
-> ![[slide_reloj.png]]
-> El puntero recorre las páginas en círculo. Si R = 0, reemplaza; si R = 1, limpia R y avanza. Es la implementación eficiente de la segunda oportunidad.
-
-**Anomalía de Belady (extracto del libro).** Con FIFO, aumentar la cantidad de marcos puede aumentar los fallos de página. En el ejemplo clásico, con 3 marcos hay 9 fallos y con 4 marcos hay 10 para la misma secuencia de referencias:
-
-![[fuente_lru_matriz.png]]
-
-> [!warning] Qué decir en el final
-> FIFO es el único de los algoritmos comunes visto en la materia que sufre la anomalía de Belady. LRU y el algoritmo óptimo **no** la sufren.
-
-**Pasos.**
-1. Escribí el problema: FIFO reemplaza páginas importantes porque solo mira la antigüedad.
-2. Nombrá la solución: FIFO con bit R (segunda oportunidad) o reloj.
-3. Explicá por qué: el bit R indica uso reciente; si está en 1, la página no se reemplaza todavía.
-4. Si preguntan por Belady, definila y aclaró que le pasa a FIFO (no a LRU).
-
-**Respuesta modelo (Parcial 2025 T1, inciso 5 y Parcial 2025 T2, inciso 3).** El problema de FIFO es que puede reemplazar una página muy usada. Lo soluciona **FIFO con bit R** (segunda oportunidad): si el bit R de la página más antigua es 1, se pone en 0 y se mueve al final; así se protegen las páginas usadas recientemente.
+**Teoría de apoyo.** [[4.3.1 Pasos de un fallo de página]] · [Administración de Memoria Virtual, sección de fallos](zotero://open-pdf/library/items/D59ELJVN?page=37)
 
 ---
 
-## E13. LRU, NRU y Aging (cómo se eligen en la práctica)
+## E8. FIFO, segunda oportunidad y anomalía de Belady
 
-**Contexto.** FIFO solo mira la antigüedad. LRU mira el uso reciente, pero implementarlo exacto es caro. NRU y Aging son aproximaciones prácticas.
+[[01 Enunciados#E8. FIFO, segunda oportunidad y anomalía de Belady|Volver al enunciado de E8]]
 
-### NRU (Not Recently Used)
-- Usa los bits **R** (referenciada) y **M** (modificada). Periódicamente el SO pone R = 0.
-- Clases (de mejor a peor para reemplazar):
+### A. FIFO, segunda oportunidad y reloj
 
-| Clase | R | M | Significado |
-|---:|:---:|:---:|---|
-| 0 | 0 | 0 | No usada, no modificada |
-| 1 | 0 | 1 | No usada, pero modificada (parece raro, pero pasa cuando se limpió R) |
-| 2 | 1 | 0 | Usada, no modificada |
-| 3 | 1 | 1 | Usada y modificada |
+1. **FIFO puro.** Retira la página que ingresó primero. Un acierto deja la cola igual, incluso si la página más antigua acaba de usarse.
+2. **Segunda oportunidad.** En un fallo con memoria llena, mirá la cabeza. Si $R=0$, reemplazala. Si $R=1$, limpiá $R$, movela al final y volvé a mirar la cabeza. Por ejemplo, con cola `A:R1, B:R0, C:R1`, A pasa al final con $R=0$ y sale B.
+3. **Reloj.** Mantené los marcos en orden circular y un puntero a la próxima candidata. Para $R=1$, limpialo y avanzá. Para $R=0$, reemplazá y dejá el puntero en el marco siguiente. Así se evita mover nodos de una cola. En el peor caso todavía se recorren varios marcos.
 
-- Se reemplaza una página de la **clase más baja** disponible. Ventaja: simple. Límite: solo 4 clases, puede ser poco preciso.
+![[slide_reloj.png]]
 
-### LRU (Least Recently Used)
-- Reemplaza la página que no se usó hace **más tiempo**.
-- Implementación por **matriz n×n** (si hay n marcos): al referenciar la página i, se pone en 1 toda la fila i y en 0 toda la columna i. La página con la **fila de menor valor** (menos 1s) es la menos usada recientemente.
-- Problema: mantener la matriz es caro en tiempo y memoria (crece como n²).
+### B. Simulación de Belady
 
-> [!note] Diapositiva de cátedra (matriz LRU)
-> ![[slide_lru.png]]
+En cada acierto conservá el orden FIFO. En cada fallo agregá la referencia al final y quitá la cabeza si ya no hay espacio. Por ejemplo, al entrar 4 en el cuarto paso, con 3 marcos sale 1, mientras que con 4 marcos todavía hay lugar.
 
-### Aging (NFU con envejecimiento)
-- Aproxima LRU con un contador por página.
-- En cada interrupción de reloj: se desplaza el contador a la derecha y se inserta el bit R como bit más significativo; luego se limpia R.
-- Se reemplaza la página con el **contador más chico**.
-- Es más barato que la matriz y captura bien la historia reciente.
+| Paso | Referencia | Cola con 3 marcos | Fallo | Cola con 4 marcos | Fallo |
+|---:|---:|---|:---:|---|:---:|
+| 1 | 1 | 1 | Sí | 1 | Sí |
+| 2 | 2 | 1, 2 | Sí | 1, 2 | Sí |
+| 3 | 3 | 1, 2, 3 | Sí | 1, 2, 3 | Sí |
+| 4 | 4 | 2, 3, 4 | Sí | 1, 2, 3, 4 | Sí |
+| 5 | 1 | 3, 4, 1 | Sí | 1, 2, 3, 4 | — |
+| 6 | 2 | 4, 1, 2 | Sí | 1, 2, 3, 4 | — |
+| 7 | 5 | 1, 2, 5 | Sí | 2, 3, 4, 5 | Sí |
+| 8 | 1 | 1, 2, 5 | — | 3, 4, 5, 1 | Sí |
+| 9 | 2 | 1, 2, 5 | — | 4, 5, 1, 2 | Sí |
+| 10 | 3 | 2, 5, 3 | Sí | 5, 1, 2, 3 | Sí |
+| 11 | 4 | 5, 3, 4 | Sí | 1, 2, 3, 4 | Sí |
+| 12 | 5 | 5, 3, 4 | — | 2, 3, 4, 5 | Sí |
 
-> [!note] Diapositiva de cátedra (Aging/NFU)
-> ![[slide_aging_nru.png]]
+**Resultado.** Con 3 marcos hay **9 fallos** y con 4 hay **10** para la misma secuencia. El aumento demuestra la anomalía de Belady para FIFO en este caso. LRU y el óptimo conservan la propiedad de inclusión de páginas al aumentar el número de marcos, lo que impide esa anomalía.
 
-> [!tip] Cómo responder en el final
-> Si te piden "¿qué problema tiene LRU y cómo se soluciona?", respondé: el costo de mantener la matriz/estructura exacta; se soluciona con aproximaciones como **Aging (NFU)** o **NRU**. Si te piden NRU, siempre mencioná los bits R y M y las 4 clases.
+**Teoría de apoyo.** [Administración de Memoria Virtual, pp. 18–23](zotero://open-pdf/library/items/D59ELJVN?page=18) · [[4.4.2 Segunda oportunidad y algoritmo del reloj]]
 
 ---
 
 ## E9. Asignación de memoria: first, next, best y worst fit
 
-**Contexto.** Cuando llega un proceso, hay que elegir un hueco libre para ponerlo. Cada criterio elige distinto.
+[[01 Enunciados#E9. Asignación de memoria: first, next, best y worst fit|Volver al enunciado de E9]]
 
-**Teoría mínima.**
-- **First fit**: el primer hueco que alcanza.
-- **Next fit**: como first fit, pero la búsqueda empieza donde quedó la última vez.
-- **Best fit**: el hueco que alcanza con menor sobra.
-- **Worst fit**: el hueco más grande.
+### Teoría mínima
 
-![[fuente_tabla_algoritmos.png]]
+Los cuatro criterios asignan un hueco que admite el pedido. *First fit* se detiene en el primero que alcanza. *Next fit* retoma desde el punto convenido y gira al inicio si hace falta. *Best fit* elige el menor que alcanza. *Worst fit* elige el mayor. Las particiones del ejercicio son fijas, así que la capacidad sobrante de una asignación queda **dentro** de la partición ocupada.
 
-**Otros algoritmos (nombralos si preguntan):**
-- **Quick Fit**: mantiene listas separadas para tamaños de hueco solicitados con frecuencia. Busca rápido, pero complica la fusión (coalescencia) al liberar.
-- **Buddy System**: divide la memoria en bloques de potencia de 2; si un bloque es muy grande, lo parte en dos "buddies" iguales. Facilita mucho la fusión, pero puede generar fragmentación interna.
+### Recorrido
 
-**Caso resuelto (TP2-4).** Huecos: 800, 300, 1500, 600, 700, 1000, 1200. Llegan procesos de 1000, 800 y 700.
+1. Para el primer proceso (1000 KB), los candidatos son 1500, 1000 y 1200. *First* y *next* toman 1500, *best* toma 1000 y *worst* toma 1500.
+2. Retirá esa partición. Para el proceso de 800 KB, *first* reinicia y toma 800, mientras *next* retoma después de 1500, salta 600 y 700 y toma 1000. *Best* encuentra 800 exactos y *worst* toma el mayor restante, 1200.
+3. Para 700 KB, *first* y *best* toman 700. *Next* toma 1200 al continuar después de 1000. *Worst* toma 1000.
 
-| Algoritmo | 1000 | 800 | 700 |
-|---|---|---|---|
-| First fit | 1500 (queda 500) | 800 | 700 |
-| Best fit | 1000 | 800 | 700 |
-| Worst fit | 1500 (queda 500) | 1200 (queda 400) | 1000 (queda 300) |
-| Next fit | 1500 | 1000 (queda 200) | 1200 (queda 500) |
+| Política | Para 1000 KB | Para 800 KB | Para 700 KB | Desperdicio interno |
+|---|---:|---:|---:|---:|
+| First fit | 1500 (sobran 500) | 800 (0) | 700 (0) | **500 KB** |
+| Next fit | 1500 (500) | 1000 (200) | 1200 (500) | **1200 KB** |
+| Best fit | 1000 (0) | 800 (0) | 700 (0) | **0 KB** |
+| Worst fit | 1500 (500) | 1200 (400) | 1000 (300) | **1200 KB** |
 
-**Pasos.** Recorré la lista en el orden del algoritmo, marcá el hueco elegido, calculá lo que sobra y actualizá la lista antes del siguiente proceso.
+**Comprobación.** La carga útil suma 2500 KB. Con *worst fit* se asignan $1500+1200+1000=3700$ KB y se desperdician $3700-2500=1200$ KB. En esta secuencia *best fit* aprovecha mejor los bloques. Si el enunciado permite dividir huecos, el remanente se devuelve a la lista de libres y la cuenta de desperdicio cambia.
+
+**Quick Fit y Buddy.** Quick Fit mantiene listas para tamaños frecuentes y acelera la búsqueda de esos tamaños. Fusionar huecos al liberar puede exigir estructuras adicionales. Buddy divide en mitades de potencias de dos y permite fusionar dos mitades hermanas libres. Redondear el pedido al bloque permitido puede dejar desperdicio interno.
+
+**Teoría de apoyo.** [TP2 2022, p. 2, ejercicio 4](zotero://open-pdf/library/items/JH35H4S5?page=2) · [[3.4.2 Listas enlazadas]]
 
 ---
 
 ## E10. Fragmentación interna y externa
 
-**Contexto.** La fragmentación es memoria que existe pero no se usa.
+[[01 Enunciados#E10. Fragmentación interna y externa|Volver al enunciado de E10]]
 
-**Teoría mínima.**
-- **Interna**: el bloque asignado es más grande que el proceso. Lo que sobra queda dentro del bloque. Ocurre con particiones fijas y con páginas.
-- **Externa**: hay huecos libres, pero ninguno alcanza para el proceso, porque están separados. Ocurre con particiones variables.
-- Solución a la externa: **compactación** o paginación.
+### Método
+
+Ubicá primero los bytes desaprovechados. Si están dentro de un bloque asignado, medí la diferencia entre bloque y pedido. Si son libres, sumalos y compará el pedido también con el tamaño del hueco más grande.
+
+1. **Interna.** La partición fija entrega 320 KB al proceso que usa 200 KB. Quedan **120 KB dentro del bloque**. Otro proceso no puede ocupar ese sobrante mientras siga asignado. También ocurre en la última página de un bloque paginado. Páginas o clases de bloque más pequeñas pueden reducir el desperdicio.
+2. **Externa.** Los huecos libres de 100 y 80 KB suman 180 KB, pero el mayor mide 100 KB. El proceso de 150 KB contiguos **no cabe**. Si es posible reubicar bloques y compactar, queda un hueco de 180 KB y el proceso deja 30 KB libres.
+3. **Con paginación**, el proceso puede ocupar marcos separados y evita la necesidad de un gran hueco contiguo para sus páginas. Todavía puede sobrar espacio dentro de la última página que se le asignó.
 
 ![[fragmentacion_interna_externa.svg]]
 
-**Respuesta modelo (2T Feb 2025, inciso 2).**
-- Externa: cuando hay huecos entre bloques de memoria que no se pueden usar porque son muy chicos para asignar un proceso.
-- Interna: cuando se asigna a un proceso un bloque mayor al que necesita; lo que sobra queda sin usar. Ejemplo: un proceso de 200 KB en un bloque de 320 KB deja 120 KB sin usar.
+**Teoría de apoyo.** [[3.3.3 Fragmentación interna y externa]] · [Final del 26/02/2025, inciso 2](zotero://open-pdf/library/items/Y77IZKPB?page=1)
 
 ---
 
 ## E11. Mapa de bits vs. listas enlazadas
 
-**Contexto.** Son dos formas de registrar qué partes de la memoria están libres.
+[[01 Enunciados#E11. Mapa de bits vs. listas enlazadas|Volver al enunciado de E11]]
 
-**Teoría mínima.**
-- **Mapa de bits**: un bit por unidad de asignación (0 = libre, 1 = ocupada). Tamaño fijo, pero buscar un hueco de k unidades es lento (hay que contar k ceros seguidos).
-- **Listas enlazadas**: un nodo por segmento (P/H, dirección, tamaño, puntero al siguiente). Son más flexibles y se recorren para buscar huecos; ocupan memoria según la cantidad de segmentos.
+### Qué representa y cómo se opera
 
-![[fuente_particiones_colas.png]]
+- **Mapa de bits.** Usa un bit por unidad de asignación. Para un pedido de $k$ unidades contiguas se busca una racha de al menos $k$ ceros. Liberar consiste en poner a cero los bits de la región. Los huecos contiguos quedan en una sola racha.
+- **Lista ordenada por dirección.** Cada nodo registra tipo (ocupado o hueco), inicio, longitud y enlace. Para asignar, se comparan directamente las longitudes de los huecos. Para liberar, se marca el tramo y se fusiona con vecinos libres contiguos. Una lista doble facilita acceder al anterior.
+- **Comparación.** Para $N$ unidades, el bitmap ocupa $N$ bits. La lista consume espacio según la cantidad de tramos y los campos de cada nodo. Una búsqueda sencilla puede favorecer a la lista si hay pocos tramos. Un bitmap puede recorrer varias unidades por palabra de máquina. La elección depende de qué operación y qué distribución se comparan.
 
-> [!note] Diapositiva de cátedra (mapa de bits vs. listas enlazadas)
-> ![[slide_bitmap_vs_listas.png]]
+![[slide_bitmap_vs_listas.png]]
 
-**Respuesta modelo (Final julio 2024, inciso 3).** La administración por listas enlazadas registra, para cada segmento, si está ocupado por un proceso o libre (P o H), su dirección de inicio, su tamaño y un puntero al siguiente. Es **más fácil** encontrar un hueco para un proceso con listas que con mapa de bits, porque en el mapa hay que buscar k ceros seguidos. (Hay criterios que prefieren el mapa de bits por su tamaño fijo: justificá la respuesta.)
+### Aplicación
 
----
+1. Agrupá los bits consecutivos iguales de `11000101`: ocupado (0, 2), libre (2, 3), ocupado (5, 1), libre (6, 1), ocupado (7, 1). Cada par indica inicio y longitud.
+2. El primer tramo de al menos 3 libres empieza en **2** y termina en **4**.
+3. Volvé al estado original para liberar la unidad 5. Se unen los espacios 2–4, 5 y 6, con un solo nodo **libre (2, 5)**. El bitmap pasa a `11000001`.
 
-## E14. Casos trampa de bits (5 KB, 9 bits, 52 bits)
-
-### Caso A — Página no potencia de 2 (Parcial 2024 T2)
-**Enunciado tipo:** 36 bits, páginas de **5 KB**, memoria física 16 GB.
-
-1. **Verificación:** 5 KB = 5120 bytes. No es potencia de 2 (2^12=4096, 2^13=8192).
-2. **Problema:** el desplazamiento dentro de la página debería ser `log2(5120)`, que no es entero. En paginación, el tamaño de página debe ser potencia de 2 para dividir la dirección en [página | desplazamiento] con bits fijos.
-3. **Cómo responder:** “El sistema está mal definido para paginación estándar porque el tamaño de página no es potencia de 2; no se puede obtener un desplazamiento entero en bits. La solución es usar un tamaño de página potencia de 2 (por ejemplo 4 KB u 8 KB).”
-
-> [!warning] No inventes un desplazamiento decimal. Decí claramente el problema de definición.
-
-### Caso B — 9 bits con páginas de 8 bytes (Final 11-12-2024)
-**Datos:** dirección virtual de 9 bits, página de 8 bytes, memoria física de 2 GB.
-
-1. **Desplazamiento:** 8 bytes = 2^3 → **3 bits**.
-2. **Bits de página:** 9 − 3 = **6 bits**.
-3. **Páginas virtuales:** 2^6 = **64 páginas**.
-4. **Marcos:** 2 GB / 8 B = 2^31 / 2^3 = **2^28 marcos**.
-5. **Memoria direccionable:** 2^9 = **512 bytes**.
-6. **¿Se puede usar toda la física?** No. El espacio virtual solo direcciona 512 bytes; aunque haya 2 GB de RAM, el proceso no puede referenciarlos con 9 bits.
-
-**Resultado:** offset 3, 64 páginas, 2^28 marcos, direccionable 512 B, no se usa toda la RAM.
-
-### Caso C — 52 bits con páginas de 2 KB (Recu 2024 T1 / Final 11-12-2024)
-**Datos:** 52 bits de dirección virtual, páginas de 2 KB.
-
-1. **Desplazamiento:** 2 KB = 2^11 → **11 bits**.
-2. **Bits de página:** 52 − 11 = **41 bits**.
-3. **Páginas virtuales:** 2^41.
-4. **Problema:** una tabla de páginas de un solo nivel tendría 2^41 entradas; si cada entrada fuera, por ejemplo, de 4 u 8 bytes, la tabla sería inmanejable.
-5. **Solución:** usar **tablas multinivel** (se crean solo las subtablas usadas) o **tabla invertida** (una entrada por marco físico). También TLB para acelerar traducciones, pero la TLB no reemplaza la estructura de la tabla.
-
-**Respuesta corta:** “Hay 2^41 páginas; la tabla lineal es demasiado grande. Se soluciona con paginación multinivel o tabla invertida.”
+**Teoría de apoyo.** [Tanenbaum, Introducción a Memoria, pp. 11–13 del extracto](zotero://open-pdf/library/items/A5T4K3LZ?page=11) · [Final del 03/07/2024, inciso 3](zotero://open-pdf/library/items/N2847VNN?page=1)
 
 ---
 
-## E15. Traducción de dirección con tabla (20500)
+## E12. Multiprogramación y spooling
 
-**Contexto.** Te dan la tabla página→marco y una dirección virtual decimal. Tenés que descomponerla en número de página y desplazamiento, buscar el marco, y recomponer la dirección física.
+[[01 Enunciados#E12. Multiprogramación y spooling|Volver al enunciado de E12]]
 
-**Parámetros y fórmulas.**
+### Teoría mínima
 
-| Símbolo | Significado |
-|---|---|
-| $DV$ | Dirección virtual (la que genera la CPU). |
-| $T_p$ | Tamaño de página = tamaño de marco. |
-| $N_p = \lfloor DV / T_p \rfloor$ | Número de página virtual (división entera). |
-| $offset = DV \mod T_p$ | Desplazamiento dentro de la página. |
-| $N_m$ | Número de marco físico, obtenido de la tabla de páginas para $N_p$. |
-| $DF = N_m \cdot T_p + offset$ | Dirección física resultante. |
+La **multiprogramación** mantiene varios trabajos disponibles. Si uno se bloquea esperando E/S, el planificador puede darle la CPU a otro que esté listo. En el recorrido histórico de la cátedra aparece en la **tercera generación** de computadoras. La idea sigue presente cuando un proceso espera disco o red y otro puede avanzar.
 
-**Caso (Final 27-11-2024 / TP3-3):** sistema de 16 bits, $T_p=4$ KB, $DV=20500$.
+El **spooling** guarda trabajos de entrada o salida en una cola, típicamente respaldada por disco. En los sistemas por lotes, tener trabajos de entrada en disco reducía la dependencia del ritmo del lector de tarjetas. En impresión, la cola desacopla la entrega de los documentos de la velocidad con que la impresora puede procesarlos.
 
-1. **Tamaño de página:** 4 KB = 4096 bytes = 2^12 → desplazamiento 12 bits.
-2. **Número de página:** `20500 div 4096 = 5`.
-3. **Desplazamiento:** `20500 mod 4096 = 20500 − 5×4096 = 20500 − 20480 = 20`.
-4. **Verificación:** 5×4096 + 20 = 20500. OK.
-5. **Binario (16 bits):** 20500 = `0101 0000 0001 0100`.
-   - Bits altos (página 5): `0101`
-   - Bits bajos (desplazamiento 20): `0000 0001 0100`
-6. **Marco:** según la tabla del examen, la página 5 está en el marco 3.
-7. **Dirección física:** `3 × 4096 + 20 = 12308`.
-8. **Física en binario:** 12308 = `0011 0000 0001 0100` (marco `0011`, desplazamiento igual).
+### Aplicación a la impresión
+
+1. Las aplicaciones remiten los documentos al servicio de impresión, que crea entradas en la cola.
+2. El servicio espera a que el dispositivo esté disponible y elige qué trabajo enviar. Mientras se imprime el primero, el segundo queda en espera en la cola.
+3. Las aplicaciones pueden seguir trabajando después de entregar sus datos al servicio. Si alguna se bloquea, el SO puede aprovechar la CPU con otro proceso listo.
+4. Con un dispositivo de acceso serial y sin cola administrada, el segundo envío tendría que esperar a que el dispositivo estuviera libre o reintentarse.
+
+**Respuesta corta para el escrito.** La multiprogramación mantiene ocupada la CPU alternando trabajos cuando alguno espera E/S. El spooling organiza trabajos pendientes para que las aplicaciones y un periférico lento operen a su propio ritmo. Pueden cooperar porque, mientras el periférico consume la cola, la CPU puede ejecutar otros procesos.
+
+**Teoría de apoyo.** [Introducción a los Sistemas Operativos, diapositiva 11](zotero://open-pdf/library/items/FEFNYTE6?page=11) · [[1.3.2 Multiprogramación, spooling y tiempo compartido]]
+
+---
+
+## E13. NRU, LRU y Aging
+
+[[01 Enunciados#E13. NRU, LRU y Aging|Volver al enunciado de E13]]
+
+### NRU: elegir por clase
+
+$R$ indica si la página se referenció desde la última limpieza. $M$ indica si tiene cambios pendientes de preservar. El SO limpia periódicamente $R$ y mantiene $M$ aunque borre $R$. La clase se obtiene con $2R+M$.
+
+| Clase | $R$ | $M$ | Interpretación |
+|---:|---:|---:|---|
+| 0 | 0 | 0 | Sin referencia reciente y limpia |
+| 1 | 0 | 1 | Sin referencia reciente y modificada |
+| 2 | 1 | 0 | Referenciada recientemente y limpia |
+| 3 | 1 | 1 | Referenciada recientemente y modificada |
+
+Elegí de la clase más baja que tenga candidatos. NRU pierde la información fina del orden de accesos dentro de cada clase, así que puede elegir cualquiera dentro de ella. Aging retiene más historia reciente con sus contadores.
+
+**Aplicación.** A está en clase 2, B en 1, C en 3 y D en 0. Sale **D**. B pudo haber sido escrita antes de la última limpieza de $R$.
+
+### LRU, NFU y Aging
+
+- **LRU exacto** elige la página cuya última referencia ocurrió hace más tiempo. En la matriz de $n\times n$, un acceso a $i$ pone la fila $i$ en uno y luego la columna $i$ en cero. Leé cada fila como **número binario** y elegí la menor. Actualizar el orden en cada acceso cuesta hardware o tiempo.
+- **NFU** suma al contador de cada página el bit $R$ en cada tic y entonces limpia $R$. Elige el contador más bajo. Una página popular hace mucho puede conservar un contador alto aunque ya casi no se use.
+- **Aging** desplaza a la derecha el contador y coloca $R$ como bit más significativo. Después limpia $R$. La historia vieja pierde peso hasta que los bits salen por la derecha. El menor contador es la víctima, con la precisión limitada por los tics y el ancho del contador.
+
+**Aplicación de Aging.** X pasa de `0110` a `0011` al desplazar y a **`1011`** al colocar $R=1$. Y pasa de `1010` a **`0101`** con $R=0$. Sale **Y** porque $5<11$.
+
+![[slide_lru.png]]
+
+![[slide_aging_nru.png]]
+
+**Teoría de apoyo.** [RepasoISO, p. 6](zotero://open-pdf/library/items/CB3INZIW?page=6) · [Tanenbaum, Memoria Virtual, pp. 20–21 del extracto](zotero://open-pdf/library/items/WYHSS2K8?page=20)
+
+---
+
+## E14. Casos trampa de bits
+
+[[01 Enunciados#E14. Casos trampa de bits|Volver al enunciado de E14]]
+
+### A. Página de 5 KB
+
+1. Convertí el tamaño: $5\cdot1024=5120$ B. Queda entre $2^{12}=4096$ y $2^{13}=8192$.
+2. Un campo binario de 12 bits se queda corto. Uno de 13 admite 8192 valores y sus límites de página serían distintos de los del enunciado. Por eso la dirección no se puede separar en campos de bits fijos con 5120 B por página.
+3. Cambiá a **4 KB** o **8 KB** si la traducción tiene que extraer el desplazamiento de los bits bajos. Con tamaños arbitrarios se podría calcular cociente y resto, otro esquema de traducción.
+
+### B. Dirección virtual de 9 bits, páginas de 8 B, 2 GB físicos
+
+1. $8=2^3$. Usá **3 bits de desplazamiento** y **$9-3=6$ bits de página**, que identifican **$2^6=64$ páginas**.
+2. Hay $2^{31}/2^3=2^{28}$ **marcos físicos**. Sus 28 bits de índice, junto con 3 de desplazamiento, forman una dirección física de **31 bits**.
+3. Un espacio virtual llega a **$2^9=512$ B**. Un proceso puede mapear hasta 64 marcos a la vez. Si la MMU y las entradas de tabla soportan 28 bits de marco, esas páginas pueden apuntar a marcos de cualquier región y el sistema puede aprovechar la RAM entre varios espacios de direcciones. Si el enunciado también limita las direcciones **físicas** a 9 bits, solo puede cubrir 512 B físicos.
+
+### C. 52 bits con páginas de 2 KB
+
+1. $2$ KB $=2^{11}$ B. Quedan **41 bits de página** y **$2^{41}$ páginas**.
+2. La tabla lineal pesa $2^{41}\cdot4=2^{43}$ B (**8 TiB**) o $2^{41}\cdot8=2^{44}$ B (**16 TiB**), según la entrada. Una tabla completa por proceso resulta impracticable.
+3. Una **multinivel** asigna subtablas solo para regiones virtuales utilizadas. Una **invertida** escala con la cantidad de marcos físicos. La TLB acelera la traducción y complementa cualquiera de las dos.
+
+**Teoría de apoyo.** [[4.1.3 Cálculo de bits, páginas y marcos]] · [Final del 11/12/2024, incisos 3 y 5](zotero://select/library/items/I8XAC82P)
+
+---
+
+## E15. Traducción de dirección con tabla
+
+[[01 Enunciados#E15. Traducción de dirección con tabla|Volver al enunciado de E15]]
+
+### Teoría mínima
+
+La división entera de la dirección virtual por el tamaño de página da la página virtual. El resto indica el byte dentro de esa página. La tabla convierte la página en un marco. Al formar la dirección física, el número de marco cambia la base y el resto se conserva.
+
+### Traducción de 20 500
+
+1. $4$ KB $=4096=2^{12}$ B. Separá **4 bits de página** y **12 de desplazamiento** en la dirección virtual de 16 bits.
+2. Dividí $20\,500=5\cdot4096+20$. La página es **5**, el desplazamiento **20**. La comprobación es $0\le20<4096$ y la recomposición devuelve la dirección original.
+3. Buscá **la fila de página 5**. En la tabla corresponde al bloque virtual desde 20 KB hasta antes de 24 KB. Está presente y va al **marco 3**.
+4. Formá la dirección física con la base del marco: $3\cdot4096+20=12\,308$. Es el byte 20 del rango físico $[12\,288,16\,384)$.
 
 | Campo | Decimal | Binario |
 |---|---:|---|
-| Dirección virtual | 20500 | 0101 0000 0001 0100 |
-| Página | 5 | 0101 |
-| Desplazamiento | 20 | 0000 0001 0100 |
-| Marco | 3 | 0011 |
-| Dirección física | 12308 | 0011 0000 0001 0100 |
+| Dirección virtual | 20 500 | `0101 0000 0001 0100` |
+| Página | 5 | `0101` |
+| Desplazamiento | 20 | `0000 0001 0100` |
+| Marco | 3 | `0011` |
+| Dirección física | 12 308 | `0011 0000 0001 0100` |
 
-> [!tip] En el examen
-> Escribí la división, la verificación, y después el binario. El desplazamiento se copia igual en la dirección física.
+Para cumplir el formato físico de 16 bits pedido en la hoja, escribí 4 bits en el campo alto, con cero de relleno cuando corresponda. Verificá que los 12 bits bajos coincidan en las dos direcciones. Si la fila mostrara un guion y la página fuera válida, seguiría el procedimiento de E7.
+
+**Teoría de apoyo.** [Final del 27/11/2024, inciso 5](zotero://select/library/items/PNRWGK6Q) · [Práctico de Administración de Memoria Virtual, p. 1](zotero://open-pdf/library/items/NCWI7B5X?page=1)
+
+---
+
+## E16. Gantt con E/S del 60 % y 90 %
+
+[[01 Enunciados#E16. Gantt con E/S del 60 % y 90 %|Volver al enunciado de E16]]
+
+### Método
+
+Usá la tasa media $(1-p^n)/n$ de E4. Restá CPU consumida a cada participante del tramo y volvé a calcular la tasa cuando haya un fin o una llegada. **2,32 min** significa $2+0{,}32$ minutos, es decir, 2 min y 19,2 s de CPU.
+
+### A. Modelo Diciembre 2025, 60 % de espera
+
+1. P1 avanza $5\cdot0{,}4=2$ min de CPU hasta 13:05. Cuando ingresa P2 le faltan 0,32.
+2. Con dos activos, la tasa es $(1-0{,}6^2)/2=0{,}32$. P1 termina en exactamente 1 min y P2 queda con $2{,}32-0{,}32=2$ min.
+3. P2 necesita $2/0{,}4=5$ min de reloj desde 13:06. Termina antes de la llegada de P3.
+4. P3 corre sin competidores y necesita $4/0{,}4=10$ min de reloj.
+
+| Reloj | 13:00–13:05 | 13:05–13:06 | 13:06–13:11 | 13:11–13:12 | 13:12–13:22 |
+|---|---|---|---|---|---|
+| P1 | ● | ● | | | |
+| P2 | | ● | ● | | |
+| P3 | | | | | ● |
+| CPU por activo | 2 | 0,32 | 2 | — | 4 |
+
+**Finales:** P1 **13:06**, P2 **13:11**, P3 **13:22**.
+
+### B. Variante con 90 % de espera
+
+1. De 15:00 a 15:10, A consume $10\cdot(1-0{,}9)=1$ min de CPU. Le faltan 0,38.
+2. A las 15:10 llega B. Con ambos, $r=(1-0{,}9^2)/2=0{,}095$. A termina después de $0{,}38/0{,}095=4$ min. En ese tramo B consume 0,38 y queda con 1.
+3. Desde 15:14 B avanza solo a 0,1 y tarda $1/0{,}1=10$ min de reloj.
+
+| Reloj | 15:00–15:10 | 15:10–15:14 | 15:14–15:24 |
+|---|---|---|---|
+| A | ● | ● | |
+| B | | ● | ● |
+| CPU por activo | 1 | 0,38 | 1 |
+
+**Finales:** A **15:14**, B **15:24**. Cada uno recibe 1,38 min de CPU en total.
+
+**Teoría de apoyo.** [Modelo Diciembre 2025, inciso 2](zotero://select/library/items/DHSGSBS8) · [Resumen SAE, p. 6](zotero://open-pdf/library/items/LYV649K5?page=6)
 
 ---
 
 ## E17. LRU por hardware: costo de memoria
 
-**Contexto.** LRU exacto reemplaza la página menos recientemente usada. El problema no es el criterio, sino el costo de implementarlo exactamente en hardware.
+[[01 Enunciados#E17. LRU por hardware: costo de memoria|Volver al enunciado de E17]]
 
-**Parámetros y fórmulas.**
+### Teoría mínima
 
-| Símbolo | Significado |
-|---|---|
-| $V$ | Bits de dirección virtual. |
-| $T_p$ | Tamaño de página. |
-| $d=\log_2(T_p)$ | Bits de desplazamiento. |
-| $N_{pag}=2^{V-d}$ | Cantidad de páginas virtuales. |
-| $n$ | Cantidad de elementos cuyo orden de uso se quiere registrar (páginas o marcos, según la implementación). |
-| $n\times n$ | Bits de una matriz LRU completa: una fila y una columna por elemento comparado. |
-| $b$ | Bits por contador/timestamp en una implementación por contadores. |
-| $N_{pag}\cdot b$ | Memoria total para contadores (si se guarda uno por página). |
+LRU exacto necesita mantener ordenadas las referencias para decidir qué página residente se usó hace más tiempo. Una implementación de hardware descrita por Tanenbaum mantiene una matriz de $n\times n$ bits para $n$ marcos. Al acceder al marco $i$, pone unos en la fila $i$ y, después, ceros en su columna. La fila de menor valor binario identifica al menos reciente.
 
-**Caso (Recu 2025 T2):** sistema de 32 bits, páginas de 4 KB. ¿Cuánta memoria necesita LRU por hardware para llevar registro de uso reciente?
+### Cálculo
 
-1. **Páginas del espacio virtual:** $N_{pag}=2^{32}/2^{12}=2^{20}$ páginas.
-2. **Problema de LRU HW:** para saber cuál fue la menos usada recientemente hay que mantener información de orden.
-   - **Matriz $n\times n$ bits:** crece como $n^2$. Si se pensara sobre todas las páginas virtuales sería inviable; incluso sobre marcos físicos es costoso.
-   - **Contadores/timestamps por entrada:** cada entrada necesita $b$ bits y hardware para actualizarse en cada acceso.
-3. **Cálculo orientativo:** $2^{20}$ páginas $\times$ $b$ bits por contador. Por ejemplo, con $b=20$ bits por entrada: $2^{20}\times 20 = 20.971.520$ bits $\approx 2,5$ MB solo para contadores.
-4. **Conclusión:** es costoso en memoria y lógica de hardware. Por eso se usan aproximaciones: **NRU** (bits R/M) o **Aging/NFU** (contador con desplazamiento).
+1. Una página de 4 KB usa 12 bits de desplazamiento. Quedan $32-12=20$ bits de número de página y el espacio tiene **$2^{20}$ páginas virtuales**.
+2. Si modelás una fila y una columna por cada una de esas páginas virtuales, obtenés $(2^{20})^2=2^{40}$ **bits**. Dividí por 8: $2^{37}$ B, **128 GiB**.
+3. Para la matriz por marcos residentes, calculá $n=\lfloor\text{RAM}/4096\rfloor$ y luego $n^2$ bits. Sin el dato de RAM o la cantidad de marcos disponibles para el algoritmo, el costo real queda expresado en función de $n$.
+4. **Alternativa:** Aging mantiene un contador pequeño por página residente y lo actualiza en cada tic a partir de $R$. Reduce la memoria de seguimiento y el trabajo por referencia a cambio de aproximar el orden. El procedimiento y un ejemplo están en E13.
 
-> [!warning] Cómo responder sin trabarte
-> Indicá el número de páginas (2^20), explicá que LRU exacto requiere registrar orden/tiempo de uso por cada entrada, mostrás que escala mal, y proponés Aging/NRU como solución.
+**Comprobación de unidades.** La matriz completa requeriría $2^{40}$ bits. Su almacenamiento en bytes es $2^{40-3}$.
+
+**Teoría de apoyo.** [Tanenbaum, Memoria Virtual, p. 20 del extracto](zotero://open-pdf/library/items/WYHSS2K8?page=20)
 
 ---
 
-## E18. Seg+pag: ¿cabe el proceso? (1 KB)
+## E18. Segmentación con paginación: ¿cabe el proceso?
 
-**Contexto.** En segmentación paginada, el programa se divide lógicamente en segmentos (código, datos, pila) y cada segmento se divide internamente en páginas. Una página física no puede compartirse entre segmentos distintos; por eso cada segmento se redondea **hacia arriba** a páginas completas.
+[[01 Enunciados#E18. Segmentación con paginación: ¿cabe el proceso?|Volver al enunciado de E18]]
 
-**Parámetros y fórmulas.**
+### Teoría mínima
 
-| Símbolo | Significado |
-|---|---|
-| $V$ | Bits de dirección virtual. |
-| $T_p$ | Tamaño de página. |
-| $S_i$ | Tamaño del segmento $i$ en bytes. |
-| $N_i = \lceil S_i / T_p \rceil$ | Páginas necesarias para el segmento $i$ (redondeo hacia arriba). |
-| $N_{total}=\sum N_i$ | Total de páginas necesarias por el proceso. |
-| $N_{disp}=2^V / T_p$ | Páginas disponibles en el espacio de direccionamiento. |
+Cada segmento (código, datos, pila) tiene sus propias páginas. Para un segmento de $S$ bytes y una página de $T$ bytes, se necesitan $\lceil S/T\rceil$ páginas. Sumá **después** de redondear cada segmento y compará con el presupuesto de páginas. Esta cuenta supone la capacidad compartida o individual indicada en cada caso y excluye la sobrecarga de tablas.
 
-Condición: el proceso entra si $N_{total} \le N_{disp}$.
+### A. Un proceso, páginas de 1 KB
 
-**Caso (Recu 2025 T2):** $V=16$, $T_p=1$ KB = 1024 B. Programa: código 30145 B, datos 18834 B, pila 14870 B.
+| Segmento | División en páginas de 1024 B | Páginas necesarias | Sobrante en la última página |
+|---|---|---:|---:|
+| Código | $30\,145=29\cdot1024+449$ | 30 | 575 B |
+| Datos | $18\,834=18\cdot1024+402$ | 19 | 622 B |
+| Pila | $14\,870=14\cdot1024+534$ | 15 | 490 B |
+| **Total** | | **64** | **1687 B** |
 
-1. **Tamaño de página:** $T_p = 1024$ bytes.
-2. **Páginas por segmento** (techo):
-   - Código: $\lceil 30145 / 1024 \rceil = \lceil 29,438... \rceil = 30$ páginas.
-   - Datos: $\lceil 18834 / 1024 \rceil = \lceil 18,393... \rceil = 19$ páginas.
-   - Pila: $\lceil 14870 / 1024 \rceil = \lceil 14,521... \rceil = 15$ páginas.
-3. **Total:** $N_{total}=30 + 19 + 15 = 64$ páginas.
-4. **Espacio direccionable:** $2^{16}=65536$ bytes. En páginas de 1 KB: $65536/1024 = 64$ páginas.
-5. **Comparación:** $64 \le 64$ → **entra justo**.
+El presupuesto es $2^{16}/1024=64$ páginas. **Cabe justo en 64 páginas.** Todavía hay sobrante dentro de la última página de cada segmento. Si crecer obliga a tomar una página adicional, se supera el presupuesto del modelo. Mover una página a disco por sí solo no amplía el espacio de direcciones.
 
-**Respuesta modelo:** “Sí, se puede ejecutar. Cada segmento se pagina por separado: 30+19+15=64 páginas. El espacio de 16 bits con páginas de 1 KB tiene 64 páginas, por lo tanto entra justo. No sobra espacio, así que cualquier crecimiento requeriría más memoria o swapping.”
+### B. SO y programa, páginas de 2 KB y de 1 KB
 
-> [!warning] Trampa común
-> No sumes todos los bytes y después dividas por 1024. Si lo hacés, podés subestimar páginas porque perdés el redondeo por segmento. El redondeo es **por segmento**.
+Hacé la cuenta para cada tamaño. Por ejemplo, con 2 KB el código del SO ocupa $\lceil10\,648/2048\rceil=6$ páginas.
 
----
+| Tamaño | SO (código + datos + pila) | Programa (código + datos + pila) | Páginas usadas | Disponibles | ¿Caben juntos? |
+|---|---|---|---:|---:|---|
+| 2 KB | $6+3+3=12$ | $6+11+5=22$ | 34 | $65\,536/2048=32$ | **No**, faltan 2 |
+| 1 KB | $11+5+6=22$ | $11+21+10=42$ | 64 | $65\,536/1024=64$ | **Sí**, justo |
 
-## E19. Multinivel 2 niveles de 14 bits, páginas 64 B, 32 GB
+**Comprobación.** Los segmentos contienen 62 211 B en total. Sumar bytes y redondear una sola vez con 2 KB da 31 páginas, pero cada segmento tiene su propio sobrante y en realidad se requieren 34. En el modelo con páginas de 1 KB el sobrante total es $65\,536-62\,211=3325$ B.
 
-**Caso (Recu 2025 T2, Q1).**
-
-**Parámetros.**
-
-| Símbolo | Significado | Valor |
-|---|---|---|
-| $b_1, b_2$ | Bits de índice de tabla nivel 1 y nivel 2 | 14 y 14 |
-| $T_p$ | Tamaño de página | 64 B = $2^6$ |
-| $F$ | Memoria física | 32 GB = $2^{35}$ B |
-| $d=\log_2(T_p)$ | Bits de desplazamiento/offset | 6 |
-| $p_v=b_1+b_2$ | Bits de número de página virtual | 28 |
-| $V=p_v+d$ | Bits totales de dirección virtual | 34 |
-
-**Resolución.**
-
-1. **Offset:** $d=\log_2(64)=6$ bits.
-2. **Bits para tabla de paginación:** $p_v=14+14=28$ bits.
-3. **Dirección virtual total:** $V=28+6=34$ bits.
-4. **Memoria virtual direccionable:** $2^{34}=16$ GB.
-5. **Páginas virtuales:** $2^{28}=268.435.456$.
-6. **Marcos físicos:** $F/T_p=2^{35}/2^6=2^{29}$ marcos.
-7. **¿Problema?** Sí: la RAM física (32 GB) es mayor que lo direccionable por la dirección virtual (16 GB). Faltan bits de dirección virtual para aprovechar toda la RAM. Además, páginas de 64 B generan muchas entradas de tabla.
-
-**Respuesta corta:** “Se usan 28 bits para la tabla y 6 para el offset; se direccionan 16 GB en 2^28 páginas; hay 2^29 marcos, pero no se puede usar toda la memoria física porque la dirección virtual solo cubre 16 GB.”
+**Teoría de apoyo.** [[4.6.2 Segmentación con paginación y su combinación]] · [Modelo de junio de 2026, inciso 2](zotero://select/library/items/RDPJIWEN)
 
 ---
 
-## E20. Caso 64 bits, página 64 B, 32 GB física (tabla lineal inviable)
+## E19. Multinivel 2×14 bits, páginas 64 B, 32 GB
 
-**Caso (Recu 2025 T2, según OCR; verificar con original).**
+[[01 Enunciados#E19. Multinivel 2×14 bits, páginas 64 B, 32 GB|Volver al enunciado de E19]]
 
-**Parámetros.**
+### Teoría mínima
 
-| Símbolo | Significado | Valor |
-|---|---|---|
-| $V$ | Bits de dirección virtual | 64 |
-| $T_p$ | Tamaño de página | 64 B = $2^6$ |
-| $F$ | Memoria física | 32 GB = $2^{35}$ B |
-| $d=\log_2(T_p)$ | Bits de desplazamiento | 6 |
-| $p_v=V-d$ | Bits de número de página | 58 |
+Los índices multinivel determinan la cantidad de páginas virtuales. La entrada final de una subtabla contiene el número de marco, que pertenece a la memoria física. Puede tener un ancho distinto del número de página virtual.
 
-**Resolución.**
+1. Una página de 64 B contiene $2^6$ posiciones. El desplazamiento tiene **6 bits**.
+2. La dirección se dibuja como `[nivel 1: 14 | nivel 2: 14 | desplazamiento: 6]`. Hay **28 bits de número de página** y **34 bits de dirección virtual**.
+3. La capacidad virtual es **$2^{34}$ B = 16 GB**, repartidos en **$2^{28}$ páginas**. Hay una raíz con $2^{14}$ entradas y hasta $2^{14}$ subtablas con $2^{14}$ entradas cada una.
+4. En $2^{35}$ B de RAM hay $2^{35}/2^6=2^{29}$ **marcos**. Una entrada final necesita **29 bits para el número de marco**, además de los flags que use la arquitectura.
+5. Un solo espacio virtual puede tener hasta $2^{28}$ páginas mapeadas simultáneamente. Para cubrir toda la RAM del sistema, la dirección física necesita $29+6=35$ bits. Con esa traducción, distintos espacios virtuales pueden usar el resto de la RAM.
 
-1. **Offset:** $d=\log_2(64)=6$ bits.
-2. **Bits de tabla:** $p_v=64-6=58$ bits.
-3. **Páginas virtuales:** $2^{58}$.
-4. **Marcos físicos:** $F/T_p=2^{35}/2^6=2^{29}$ marcos.
-5. **Memoria direccionable:** $2^{64}$ teórica por arquitectura, pero la tabla lineal tendría $2^{58}$ entradas: inviable.
+**Comprobación.** La capacidad virtual coincide con $2^{28}\cdot64=2^{34}$ B. La capacidad física coincide con $2^{29}\cdot64=2^{35}$ B.
 
-**Respuesta corta:** “El offset usa 6 bits y la tabla 58; hay $2^{58}$ páginas virtuales y $2^{29}$ marcos. El problema es el tamaño absurdo de la tabla lineal; se resuelve con tabla multinivel o tabla invertida.”
+**Teoría de apoyo.** [[4.2.2 Tablas multinivel e invertidas]] · [[Recu2025.txt|Recuperatorio 2025, OCR local]]
 
 ---
 
-## E21. Caso chico: 12 bits, páginas 32 B, 256 B físicos
+## E20. 64 bits, página 64 B, 32 GB física
 
-**Caso (Noviembre 2024, según OCR; verificar con original).**
+[[01 Enunciados#E20. 64 bits, página 64 B, 32 GB física|Volver al enunciado de E20]]
 
-**Parámetros.**
+### Resolución
 
-| Símbolo | Significado | Valor |
-|---|---|---|
-| $V$ | Bits de dirección virtual | 12 |
-| $T_p$ | Tamaño de página | 32 B = $2^5$ |
-| $F$ | Memoria física | 256 B = $2^8$ |
-| $d=\log_2(T_p)$ | Bits de desplazamiento | 5 |
-| $p_v=V-d$ | Bits de número de página | 7 |
+1. 64 B $=2^6$ B → **6 bits de desplazamiento**.
+2. Con 64 bits virtuales quedan **58 bits de página**. Se cubren **$2^{58}$ páginas** y **$2^{64}$ B virtuales**.
+3. $32$ GB $=2^{35}$ B. Dividí por $2^6$ B: **$2^{29}$ marcos**. Esta cuenta física coincide con E19 porque conserva RAM y página.
+4. Una tabla lineal completa tiene $2^{58}$ entradas. A 8 B por entrada ocupa $2^{58}\cdot2^3=2^{61}$ B, **2 EiB**.
+5. Una tabla **multinivel** ahorra si pocas regiones virtuales necesitan hoja. Una **invertida** básica tiene $2^{29}$ entradas residentes, una por marco, y una búsqueda que se puede asistir con hash y TLB.
 
-**Resolución.**
+**Comprobación.** A diferencia de E19, el ancho virtual acá se da de entrada. Calculá los 58 bits de página a partir de esos 64 bits, conservando los 6 de desplazamiento.
 
-1. **Offset:** $d=\log_2(32)=5$ bits.
-2. **Número de página:** $p_v=12-5=7$ bits $\Rightarrow 2^7=128$ páginas virtuales.
-3. **Marcos:** $F/T_p=256/32=8$ marcos $\Rightarrow \log_2(8)=3$ bits de marco.
-4. **Memoria direccionable:** $2^V=2^{12}=4096$ B = 4 KB.
+**Teoría de apoyo.** [[4.1.3 Cálculo de bits, páginas y marcos]] · [[4.2.2 Tablas multinivel e invertidas]]
 
-**Lectura de examen:** aunque el espacio virtual sea chico, solo 8 marcos físicos pueden estar presentes a la vez; hay alta presión de reemplazo si se usan muchas páginas.
+---
 
-**Respuesta corta:** “7 bits para página, 5 para offset, 128 páginas virtuales, 8 marcos físicos y 4 KB direccionables.”
+## E21. 12 bits, páginas 32 B, 256 B físicos
+
+[[01 Enunciados#E21. 12 bits, páginas 32 B, 256 B físicos|Volver al enunciado de E21]]
+
+### Resolución
+
+1. $32=2^5$. El desplazamiento requiere **5 bits** en ambas direcciones.
+2. Restá $12-5=7$ bits de página. Hay **$2^7=128$ páginas virtuales**, que cubren **$2^{12}=4096$ B virtuales**.
+3. Dividí $256/32=8$ marcos. Para identificar 8 marcos hacen falta **3 bits**.
+4. Dibujá virtual `[página: 7 | desplazamiento: 5]` y física `[marco: 3 | desplazamiento: 5]`. Sus anchos resultan 12 y 8 bits.
+
+**Comprobación.** $128\cdot32=4096$ B virtuales y $8\cdot32=256$ B físicos. Solo hasta 8 marcos pueden contener páginas residentes a la vez.
+
+**Teoría de apoyo.** [[4.1.3 Cálculo de bits, páginas y marcos]]
 
 ---
 
 ## E22. Tabla invertida 64 bits, 8 KB, 16 GB (factor 2)
 
-**Caso (junio/Julio 2024 y modelos OCR similares).**
+[[01 Enunciados#E22. Tabla invertida 64 bits, 8 KB, 16 GB (factor 2)|Volver al enunciado de E22]]
 
-**Parámetros.**
+### De la página al marco
 
-| Símbolo | Significado | Valor |
-|---|---|---|
-| $V$ | Bits de dirección virtual | 64 |
-| $T_p$ | Tamaño de página | 8 KB = $2^{13}$ B |
-| $F$ | Memoria física (RAM) | 16 GB = $2^{34}$ B |
-| $k$ | Factor de sobredimensionamiento de la tabla invertida | 2 |
-| $d=\log_2(T_p)$ | Bits de desplazamiento | 13 |
-| $M=F/T_p$ | Cantidad de marcos físicos | $2^{21}$ |
-| $k\cdot M$ | Entradas de la tabla invertida | $2^{22}$ |
+1. Páginas de 8 KB implican **13 bits de desplazamiento**. La página virtual tiene **51 bits**; la tabla lineal completa tendría **$2^{51}$ entradas por proceso**.
+2. La RAM contiene $2^{34}/2^{13}=2^{21}$ **marcos**. El número de marco requiere **21 bits** y se concatena con los 13 de desplazamiento para formar la dirección física.
+3. El factor 2 del ejercicio pide una estructura con $2\cdot2^{21}=2^{22}$ **posiciones**. Si se numeran como un arreglo, hacen falta **22 bits de índice**. Si el enunciado pide cuántas *páginas de memoria ocupa la tabla*, haría falta conocer también los bytes por entrada.
+4. En el dibujo, usá el par (proceso, página virtual) como clave. Si hay un índice hash, consultá las posiciones que correspondan y comprobá que coincidan tanto el identificador como la página. De la coincidencia obtenés el marco.
 
-**Resolución.**
+```text
+(proceso, página virtual) → índice de búsqueda → verificar coincidencia → marco
+   desplazamiento ────────────────────────────────────────────────────────┴─→ dirección física
+```
 
-1. **Offset:** $d=\log_2(2^{13})=13$ bits.
-2. **Marcos:** $M=2^{34}/2^{13}=2^{21}$ marcos.
-3. **Entradas tabla invertida:** $k\cdot M = 2\times 2^{21}=2^{22}$ entradas.
-4. **Páginas virtuales (teóricas):** $2^{V-d}=2^{64-13}=2^{51}$. Una tabla directa por proceso sería inviable; por eso se usa invertida.
+**Comprobación.** Si duplicás solo la capacidad de búsqueda, la cantidad de marcos sigue siendo $2^{21}$ y todas las páginas residentes siguen dependiendo de ellos.
 
-**Respuesta corta:** “13 bits de offset, $2^{21}$ marcos, $2^{22}$ entradas con factor 2; una tabla directa tendría $2^{51}$ entradas por proceso, por eso conviene tabla invertida.”
+**Teoría de apoyo.** [Administración de Memoria Virtual, p. 17](zotero://open-pdf/library/items/D59ELJVN?page=17) · [Final del 03/07/2024, inciso 5](zotero://open-pdf/library/items/N2847VNN?page=1) · [Modelo de junio de 2026, inciso 4](zotero://select/library/items/RDPJIWEN)
 
 ---
 
@@ -853,6 +755,3 @@ Condición: el proceso entra si $N_{total} \le N_{disp}$.
 - **Thrashing y conjunto de trabajo**: thrashing ocurre cuando el sistema pasa más tiempo paginando que ejecutando procesos, porque no hay marcos suficientes para los conjuntos de trabajo activos. El conjunto de trabajo (working set) es el conjunto de páginas que un proceso necesita en un intervalo reciente; el SO intenta mantenerlo en memoria.
 
   ![[slide_working_set_thrashing.png]]
-
-> [!tip] Orden de estudio
-> E1 y E3 casi siempre aparecen. Después E4 (Gantt), E5 (invertida), E7 (fallo de página) y E8 (FIFO). Los demás los tenés que saber explicar, pero rara vez son el ejercicio entero.
